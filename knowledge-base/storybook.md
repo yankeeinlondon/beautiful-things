@@ -122,7 +122,7 @@ For Vue, the syntax is nearly identical, making it easy for multi-framework team
 
 ```ts
 // MyButton.stories.ts
-import type { Meta, StoryObj } from '@storybook/vue3';
+import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import MyButton from './MyButton.vue';
 
 const meta: Meta<typeof MyButton> = {
@@ -223,7 +223,7 @@ This variant is tailored for **Vue 3** with SFC (Single File Component) support 
     "@storybook/addon-essentials": "^8.0.0",
     "@storybook/addon-interactions": "^8.0.0",
     "@storybook/blocks": "^8.0.0",
-    "@storybook/vue3": "^8.0.0",
+    "@storybook/vue3-vite": "^8.0.0",
     "@storybook/vue3-vite": "^8.0.0",
     "@storybook/test": "^8.0.0",
     "@storybook/test-runner": "^0.17.0",
@@ -283,7 +283,7 @@ export default config;
 This file controls how stories are rendered. This is where you initialize the Mock Service Worker and add global decorators.
 
 ```typescript
-import type { Preview } from '@storybook/react'; // Use @storybook/vue3 for Vue
+import type { Preview } from '@storybook/react'; // Use @storybook/vue3-vite for Vue
 import { initialize, mswLoader } from 'msw-storybook-addon';
 
 // 1. Initialize MSW
@@ -455,7 +455,7 @@ export const ErrorState: Story = {
 
 ```ts
 // ProductList.stories.ts
-import type { Meta, StoryObj } from '@storybook/vue3';
+import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import { http, HttpResponse, delay } from 'msw';
 import ProductList from './ProductList.vue';
 
@@ -560,7 +560,7 @@ export const FilledForm: Story = {
 
 ```ts
 // SearchBar.stories.ts
-import type { Meta, StoryObj } from '@storybook/vue3';
+import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import { expect, userEvent, within } from '@storybook/test';
 import { http, HttpResponse } from 'msw';
 import SearchBar from './SearchBar.vue';

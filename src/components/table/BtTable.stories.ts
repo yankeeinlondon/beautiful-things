@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/vue3'
+import type { Meta, StoryObj } from '@storybook/vue3-vite'
 import { h, ref } from 'vue'
 import BtTable from './BtTable.vue'
 import {
@@ -38,7 +38,7 @@ const createBanner = (text: string, type: 'blue' | 'green' | 'purple' | 'yellow'
  */
 const meta: Meta<typeof BtTable> = {
   title: 'Components/BtTable',
-  component: BtTable,
+  component: BtTable as any,
   tags: ['autodocs'],
   parameters: {
     docs: {

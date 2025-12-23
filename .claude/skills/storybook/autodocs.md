@@ -122,7 +122,7 @@ defineProps({
 
 ```ts
 // Card.stories.ts
-import type { Meta, StoryObj } from '@storybook/vue3';
+import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import Card from './Card.vue';
 
 const meta: Meta<typeof Card> = {

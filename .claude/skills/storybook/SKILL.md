@@ -52,7 +52,7 @@ export const Primary: Story = {
 ### Basic Story Structure (Vue 3)
 
 ```ts
-import type { Meta, StoryObj } from '@storybook/vue3';
+import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import MyButton from './MyButton.vue';
 
 const meta: Meta<typeof MyButton> = {

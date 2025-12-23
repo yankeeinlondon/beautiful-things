@@ -64,7 +64,7 @@ export const Primary: Story = {
 
 ```ts
 // MyButton.stories.ts
-import type { Meta, StoryObj } from '@storybook/vue3';
+import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import MyButton from './MyButton.vue';
 
 const meta: Meta<typeof MyButton> = {

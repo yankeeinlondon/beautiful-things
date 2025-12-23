@@ -25,7 +25,7 @@ Enable the addon and initialize the worker.
 ### .storybook/preview.ts
 
 ```typescript
-import type { Preview } from '@storybook/react'; // Or @storybook/vue3
+import type { Preview } from '@storybook/react'; // Or @storybook/vue3-vite
 import { initialize, mswLoader } from 'msw-storybook-addon';
 
 // Initialize MSW
@@ -109,7 +109,7 @@ MSW parameters work identically in Vue stories.
 
 ```ts
 // ProductList.stories.ts
-import type { Meta, StoryObj } from '@storybook/vue3';
+import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import { http, HttpResponse, delay } from 'msw';
 import ProductList from './ProductList.vue';
 

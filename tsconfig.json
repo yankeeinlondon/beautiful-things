@@ -3,7 +3,6 @@
     "incremental": true,
     "tsBuildInfoFile": ".tsbuildinfo",
     "target": "ES2022",
-    "baseUrl": ".",
     "module": "ESNext",
     "types": ["node"],
     "moduleResolution": "Bundler",
@@ -18,7 +17,7 @@
     "skipLibCheck": true,
 
     "paths": {
-      "~/*": [ "src/*"]
+      "~/*": [ "./src/*"]
     }
   },
   "include": [

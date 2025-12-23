@@ -5,6 +5,7 @@ const config: StorybookConfig = {
   addons: [
     '@storybook/addon-docs',
     '@storybook/addon-a11y',
+    '@storybook/addon-themes',
     {
       name: '@storybook/addon-vitest',
       options: {
@@ -14,11 +15,11 @@ const config: StorybookConfig = {
   ],
   framework: {
     name: '@storybook/vue3-vite',
-    options: {},
+    options: {
+      docgen: 'vue-component-meta'
+    },
   },
-  docs: {
-    autodocs: 'tag',
-  },
+
 };
 
 export default config;

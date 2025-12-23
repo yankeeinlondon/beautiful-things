@@ -42,7 +42,7 @@
 
     Frontend workshop for building UI components and pages in isolation. Core Storybook package.
 
-- [@storybook/vue3](https://github.com/storybookjs/storybook) _v10.1.10_
+- [@storybook/vue3-vite](https://github.com/storybookjs/storybook) _v10.1.10_
 
     Storybook integration for Vue 3 applications.
 
