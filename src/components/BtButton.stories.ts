@@ -3,7 +3,7 @@ import BtButton from './BtButton.vue';
 
 const meta = {
   title: 'Components/BtButton',
-  component: BtButton,
+  component: BtButton as any,
   tags: ['autodocs'],
   argTypes: {
     label: {

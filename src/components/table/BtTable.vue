@@ -213,7 +213,7 @@ const showContent = computed(() => !props.isLoading && !hasError.value && hasDat
 </script>
 
 <template>
-  <div class="bt-table-container">
+  <div class="bt-table-root">
     <!-- Title Section -->
     <div v-if="title || $slots.title" class="bt-table-title">
       <slot name="title">
@@ -221,87 +221,89 @@ const showContent = computed(() => !props.isLoading && !hasError.value && hasDat
       </slot>
     </div>
 
-    <!-- Loading State -->
-    <div v-if="showLoading" class="bt-table-loading">
-      <slot name="loading">
-        <div class="bt-table-loading-default">Loading...</div>
-      </slot>
-    </div>
+    <div class="bt-table-container">
+      <!-- Loading State -->
+      <div v-if="showLoading" class="bt-table-loading">
+        <slot name="loading">
+          <div class="bt-table-loading-default">Loading...</div>
+        </slot>
+      </div>
 
-    <!-- Error State -->
-    <div v-if="showError" class="bt-table-error">
-      <slot name="error" :error="errorForSlot">
-        <div class="bt-table-error-default">
-          <p><strong>Error:</strong> {{ errorForSlot.message }}</p>
-          <p v-if="errorForSlot.line">
-            Line {{ errorForSlot.line }}<span v-if="errorForSlot.column">, Column {{ errorForSlot.column }}</span>
-          </p>
-        </div>
-      </slot>
-    </div>
+      <!-- Error State -->
+      <div v-if="showError" class="bt-table-error">
+        <slot name="error" :error="errorForSlot">
+          <div class="bt-table-error-default">
+            <p><strong>Error:</strong> {{ errorForSlot.message }}</p>
+            <p v-if="errorForSlot.line">
+              Line {{ errorForSlot.line }}<span v-if="errorForSlot.column">, Column {{ errorForSlot.column }}</span>
+            </p>
+          </div>
+        </slot>
+      </div>
 
-    <!-- Empty State -->
-    <div v-if="showEmpty" class="bt-table-empty">
-      <slot name="empty">
-        <div class="bt-table-empty-default">No data available</div>
-      </slot>
-    </div>
+      <!-- Empty State -->
+      <div v-if="showEmpty" class="bt-table-empty">
+        <slot name="empty">
+          <div class="bt-table-empty-default">No data available</div>
+        </slot>
+      </div>
 
-    <!-- Table Content -->
-    <div v-if="showContent" class="bt-table-wrapper">
-      <table class="bt-table">
-        <!-- Table Header -->
-        <thead class="bt-table-head">
-          <tr class="bt-table-row">
-            <th
-              v-for="(column, index) in columns"
-              :key="String(column.key)"
-              :style="{ width: column.width, textAlign: column.align || 'left' }"
-              class="bt-table-header-cell"
-            >
-              <slot name="header-cell" :column="column" :index="index">
-                {{ column.label || String(column.key) }}
-              </slot>
-            </th>
-          </tr>
-        </thead>
-
-        <!-- Table Body -->
-        <tbody class="bt-table-body">
-          <tr
-            v-for="(row, rowIndex) in paginatedData"
-            :key="rowIndex"
-            class="bt-table-row"
-          >
-            <td
-              v-for="(column, colIndex) in columns"
-              :key="String(column.key)"
-              :style="{ textAlign: column.align || 'left' }"
-              class="bt-table-cell"
-            >
-              <slot
-                name="cell"
-                :value="row[column.key]"
-                :row="row"
-                :column="column"
-                :row-index="rowIndex"
-                :col-index="colIndex"
+      <!-- Table Content -->
+      <div v-if="showContent" class="bt-table-wrapper">
+        <table class="bt-table">
+          <!-- Table Header -->
+          <thead class="bt-table-head">
+            <tr class="bt-table-row">
+              <th
+                v-for="(column, index) in columns"
+                :key="String(column.key)"
+                :style="{ width: column.width, textAlign: column.align || 'left' }"
+                class="bt-table-header-cell"
               >
-                {{ row[column.key] }}
-              </slot>
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+                <slot name="header-cell" :column="column" :index="index">
+                  {{ column.label || String(column.key) }}
+                </slot>
+              </th>
+            </tr>
+          </thead>
 
-    <!-- Pagination Controls -->
-    <BtTablePagination
-      v-if="showContent && isPaginationEnabled"
-      :current-page="currentPage"
-      :total-pages="totalPages"
-      @page-change="goToPage"
-    />
+          <!-- Table Body -->
+          <tbody class="bt-table-body">
+            <tr
+              v-for="(row, rowIndex) in paginatedData"
+              :key="rowIndex"
+              class="bt-table-row"
+            >
+              <td
+                v-for="(column, colIndex) in columns"
+                :key="String(column.key)"
+                :style="{ textAlign: column.align || 'left' }"
+                class="bt-table-cell"
+              >
+                <slot
+                  name="cell"
+                  :value="row[column.key]"
+                  :row="row"
+                  :column="column"
+                  :row-index="rowIndex"
+                  :col-index="colIndex"
+                >
+                  {{ row[column.key] }}
+                </slot>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Pagination Controls -->
+      <BtTablePagination
+        v-if="showContent && isPaginationEnabled"
+        :current-page="currentPage"
+        :total-pages="totalPages"
+        @page-change="goToPage"
+      />
+    </div>
 
     <!-- Footer Section -->
     <div v-if="footer || $slots.footer" class="bt-table-footer">
@@ -323,6 +325,10 @@ const showContent = computed(() => !props.isLoading && !hasError.value && hasDat
  * Full styling will be provided via UnoCSS preset in Phase 3
  */
 
+.bt-table-root {
+  width: 100%;
+}
+
 .bt-table-container {
   width: 100%;
 }
@@ -336,9 +342,14 @@ const showContent = computed(() => !props.isLoading && !hasError.value && hasDat
   border-collapse: collapse;
 }
 
-.bt-table-title,
+.bt-table-title {
+  padding: 0.75rem;
+  margin-bottom: 0.5rem;
+}
+
 .bt-table-footer {
   padding: 0.75rem;
+  margin-top: 0.5rem;
 }
 
 .bt-table-loading,

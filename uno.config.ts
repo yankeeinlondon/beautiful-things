@@ -9,11 +9,11 @@ export default defineConfig({
     presetBeautifulThings()
   ],
   content: {
-    pipeline: {
-      include: [
-        /\.(vue|svelte|[jt]sx|mdx?|html)($|\?)/,
-        'src/**/*.ts',
-      ],
-    },
+    filesystem: [
+      'src/**/*.vue',
+      'src/**/*.ts',
+      'src/**/*.stories.ts',
+      '.storybook/**/*.ts'
+    ]
   },
 })
