@@ -1,6 +1,13 @@
 import type { Preview } from '@storybook/vue3';
+import { setup } from '@storybook/vue3';
+import { vaporInteropPlugin } from 'vue';
 import 'virtual:uno.css';
 import '@unocss/reset/tailwind.css';
+
+setup((app) => {
+  // Enable Vapor mode interop for rendering Vapor components in VDOM context
+  app.use(vaporInteropPlugin);
+});
 
 const preview: Preview = {
   parameters: {
@@ -10,7 +17,11 @@ const preview: Preview = {
         date: /Date$/i,
       },
     },
-    layout: 'centered',
+    docs: {
+      story: {
+        inline: true,
+      },
+    },
   },
 };
 

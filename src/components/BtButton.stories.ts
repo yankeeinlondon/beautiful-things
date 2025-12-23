@@ -1,17 +1,27 @@
 import type { Meta, StoryObj } from '@storybook/vue3';
 import BtButton from './BtButton.vue';
 
-const meta: Meta<typeof BtButton> = {
+const meta = {
   title: 'Components/BtButton',
   component: BtButton,
   tags: ['autodocs'],
   argTypes: {
-    label: { control: 'text' },
+    label: {
+      control: 'text',
+      description: 'Button label text',
+    },
   },
-};
+  parameters: {
+    docs: {
+      canvas: {
+        sourceState: 'shown',
+      },
+    },
+  },
+} satisfies Meta<typeof BtButton>;
 
 export default meta;
-type Story = StoryObj<typeof BtButton>;
+type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
   args: {

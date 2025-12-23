@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/vue3'
-import { h } from 'vue'
+import { h, ref } from 'vue'
 import BtTable from './BtTable.vue'
 import {
   USERS,
@@ -90,7 +90,7 @@ data='[{"name":"John","age":30},{"name":"Jane","age":25}]'
   },
   argTypes: {
     data: {
-      control: 'text',
+      control: 'object',
       description: '**Table data** - Accepts CSV string, TSV string, JSON string, or object array. The component auto-detects the format and parses accordingly.',
       table: {
         type: { summary: 'string | Record<string, unknown>[]' },
@@ -988,9 +988,13 @@ export const InteractiveExample: Story = {
   render: () => ({
     components: { BtTable },
     setup() {
+      const data = ref(USERS)
+      const isLoading = ref(false)
+
       return {
-        data: USERS,
-        isLoading: false,
+        data,
+        isLoading,
+        USERS,
       }
     },
     template: `

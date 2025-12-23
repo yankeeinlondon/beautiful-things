@@ -27,88 +27,7 @@ Stories should have documentation in **three places**:
 - Provides instant context about what the story demonstrates
 - Uses color-coded banners (blue for data formats, green for features, etc.)
 
-**Implementation using Global Decorator:**
 
-```typescript
-decorators: [
-  (story, context) => {
-    const storyName = context.name
-    const descriptions: Record<string, string> = {
-      'Story Name': '<strong>🔹 Title:</strong> Brief description of what this story demonstrates.',
-      // ... more stories
-    }
-    const description = descriptions[storyName] || ''
-
-    return {
-      components: { story },
-      setup() {
-        return { description }
-      },
-      template: `
-        <div v-if="description" style="background: #eff6ff; border-left: 4px solid #3b82f6; padding: 1rem; margin-bottom: 1.5rem; border-radius: 0.375rem;">
-          <p style="margin: 0; color: #1e40af; font-size: 0.875rem; line-height: 1.5;" v-html="description"></p>
-        </div>
-        <story />
-      `,
-    }
-  },
-]
-```
-
-**Important Layout Considerations:**
-
-- **CRITICAL:** Do NOT wrap the banner and `<story />` in any container div
-- The banner and story component must be direct sibling elements in the template
-- Any wrapper div creates a layout constraint that forces both elements to share the same width
-- Keep the template minimal: just the banner div (conditionally rendered) and `<story />`
-
-#### Layer 2: Control Descriptions (Controls Tab)
-
-- **Appears next to each control** in the Controls panel
-- Explains what the prop does and how to use it
-- Includes type information and default values
-
-**Implementation in `argTypes`:**
-
-```typescript
-argTypes: {
-  propName: {
-    control: 'text',
-    description: '**Prop Purpose** - Detailed explanation of what this prop does and when to use it.',
-    table: {
-      type: { summary: 'string | number' },
-      defaultValue: { summary: 'undefined' },
-    },
-  },
-}
-```
-
-#### Layer 3: Docs Tab Documentation (Docs Tab)
-
-- **Comprehensive documentation** in the dedicated Docs tab
-- Includes "What to look for" sections
-- Includes "Try" sections with actionable suggestions
-- Code examples and best practices
-
-**Implementation in story `parameters`:**
-
-```typescript
-parameters: {
-  docs: {
-    description: {
-      story: `
-**What to look for:**
-- Key feature or behavior to observe
-- Visual elements to inspect
-
-**Try:**
-- Actionable suggestions for experimenting
-- Controls to adjust, features to test
-      `,
-    },
-  },
-}
-```
 
 ## Best Practices Summary
 
@@ -125,6 +44,7 @@ parameters: {
 ### ❌ DON'T:
 
 - Don't leave stories without any description
+- Make sure all control tabs have descriptions which describe WHAT they're testing and which "controls" the user should use to further test.
 - Don't duplicate banners when using global decorators (they apply automatically)
 - Don't add manual render functions with banners if using global decorators - add entries to the descriptions object instead
 - Don't write vague control descriptions like "Table data" - be specific
