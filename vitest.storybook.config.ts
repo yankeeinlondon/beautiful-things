@@ -1,6 +1,7 @@
 import { defineConfig } from 'vitest/config'
 import vue from '@vitejs/plugin-vue'
 import UnoCSS from 'unocss/vite'
+import { playwright } from '@vitest/browser-playwright'
 import { resolve } from 'node:path'
 
 /**
@@ -19,7 +20,12 @@ export default defineConfig({
     UnoCSS(),
   ],
   test: {
-    environment: 'happy-dom',
+    browser: {
+      enabled: true,
+      // https://vitest.dev/config/browser/playwright
+      provider: playwright(),
+      instances: [ { browser: 'chromium' }],
+    },
     setupFiles: ['./tests/setup.ts'],
     include: [
       'src/**/*.{test,spec}.{js,ts}',
@@ -28,11 +34,7 @@ export default defineConfig({
     coverage: {
       enabled: false,
     },
-    globals: true,
-    watch: false,
-    pool: 'forks',
-    isolate: false,
-    // The addon filters by "storybook:<config-dir>", so we must name the project accordingly
+
     name: `storybook:${resolve(process.cwd(), '.storybook')}`,
   },
   resolve: {

@@ -69,7 +69,7 @@ The `play` function interacts with rendered DOM nodes regardless of framework.
 
 ```ts
 // SearchBar.stories.ts
-import type { Meta, StoryObj } from '@storybook/vue3-vite';
+import type { Meta, StoryObj } from '@storybook/vue3';
 import { expect, userEvent, within } from '@storybook/test';
 import { http, HttpResponse } from 'msw';
 import SearchBar from './SearchBar.vue';

@@ -20,7 +20,7 @@ For more control, install dependencies separately:
 # Core packages
 npm install --save-dev storybook @storybook/react-vite @storybook/react
 # Or for Vue
-npm install --save-dev storybook @storybook/vue3-vite @storybook/vue3-vite
+npm install --save-dev storybook @storybook/vue3-vite @storybook/vue3
 
 # Essential addons
 npm install --save-dev @storybook/addon-essentials @storybook/addon-interactions @storybook/addon-a11y
@@ -83,7 +83,7 @@ npm install --save-dev msw msw-storybook-addon
     "@storybook/addon-a11y": "^8.0.0",
     "@storybook/addon-essentials": "^8.0.0",
     "@storybook/addon-interactions": "^8.0.0",
-    "@storybook/vue3-vite": "^8.0.0",
+    "@storybook/vue3": "^8.0.0",
     "@storybook/vue3-vite": "^8.0.0",
     "@storybook/test": "^8.0.0",
     "@storybook/test-runner": "^0.17.0",
@@ -140,7 +140,7 @@ export default config;
 This file controls how stories are rendered - global decorators, parameters, and loaders.
 
 ```typescript
-import type { Preview } from '@storybook/react'; // Or @storybook/vue3-vite
+import type { Preview } from '@storybook/react'; // Or @storybook/vue3
 import { initialize, mswLoader } from 'msw-storybook-addon';
 
 // Initialize MSW

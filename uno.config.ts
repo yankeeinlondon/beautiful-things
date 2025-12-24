@@ -1,12 +1,12 @@
-import { defineConfig, presetUno, presetAttributify, presetIcons } from 'unocss'
+import { defineConfig, presetWind4, presetAttributify, presetIcons } from 'unocss'
 import { presetBeautifulThings } from './src/preset'
 
 export default defineConfig({
   presets: [
-    presetUno(),
+    presetWind4(),
     presetAttributify(),
     presetIcons(),
-    presetBeautifulThings()
+    presetBeautifulThings
   ],
   content: {
     filesystem: [

@@ -43,28 +43,7 @@ Create a `tests/storybook.setup.ts` and add it to `setupFiles`. This file must c
 
 ## Best Practices Summary
 
-### ✅ DO:
 
-- **Configure Browser Mode** using Playwright for accurate component testing.
-- **Explicitly name the Vitest project** using the absolute path to `.storybook` to satisfy the addon filter.
-- **Use absolute aliases for Vue internals** in worktree environments to prevent resolution crashes.
-- **Include `storybook.setup.ts`** to bridge Storybook's render context into Vitest.
-- **Set `pool: 'forks'` and `isolate: false`** in Vitest config to prevent deadlocks during integration startup.
-- **Always provide visual banners** using global decorators for consistency across all stories.
-- **Add detailed argTypes** with descriptions, type info, and defaults.
-- **Write comprehensive Docs tab content** with "What to look for" and "Try" sections.
-- **Use color coding** for banners (blue for data, green for features, yellow for states, purple for advanced).
-- **Include emojis** in banners for visual scanning ▲  unable to find package.json for @vueuse/core(📘 📄 ⚠️ ♿ etc.).
-
-### ❌ DON'T:
-
-- **Don't use `preserveSymlinks: true`** in Vitest config; it can break Vitest's own internal module resolution.
-- **Don't leave stories without any description.**
-- **Don't duplicate banners** when using global decorators (they apply automatically).
-- **Don't assume Vitest auto-discovery works** in integrated environments; favor explicit configuration.
-- **Don't wrap the banner and `<story />` in any container div** - this constrains component width.
-- **Don't add wrapper divs for dark mode** or other features - they will break the layout.
-- **Don't use `viewport: { defaultViewport: '...' }`** in story parameters - it persists across all stories.
 
 ## Implementation Checklist
 

@@ -360,4 +360,4 @@ export const ThemeProvider = ({ mode, children }) => {
 | **Prefixing** | `prefix` option in Preset | Prevents collisions with consumer CSS. |
 | **Dynamic Safelist** | `new RegExp(\`^${prefix}-...`)` | Ensures dynamic classes exist regardless of prefix choice. |
 
-Would you like me to show you how to set up **automatic TypeScript types** for your shortcuts, so your users get autocomplete when typing your library's class names?
+TODO: add the set up **automatic TypeScript types** for your shortcuts, so your users get autocomplete when typing your library's class names?

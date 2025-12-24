@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite'
 import { h, ref } from 'vue'
 import BtTable from './BtTable.vue'
+import type { BtTableProps } from './BtTable.types'
 import {
   USERS,
   USERS_CSV,
@@ -430,7 +431,7 @@ export const CustomCells: Story = {
       },
     },
   },
-  render: (args) => ({
+  render: (args: BtTableProps) => ({
     components: { BtTable },
     setup() {
       return { args }
@@ -483,7 +484,7 @@ export const CustomHeaders: Story = {
       },
     },
   },
-  render: (args) => ({
+  render: (args: BtTableProps) => ({
     components: { BtTable },
     setup() {
       const headerIcons: Record<string, string> = {
@@ -536,7 +537,7 @@ export const CustomStyling: Story = {
       },
     },
   },
-  render: (args) => ({
+  render: (args: BtTableProps) => ({
     components: { BtTable },
     setup() {
       return { args }
@@ -648,7 +649,7 @@ export const CustomLoadingState: Story = {
       },
     },
   },
-  render: (args) => ({
+  render: (args: BtTableProps) => ({
     components: { BtTable },
     setup() {
       return { args }
@@ -722,7 +723,7 @@ export const CustomEmptyState: Story = {
       },
     },
   },
-  render: (args) => ({
+  render: (args: BtTableProps) => ({
     components: { BtTable },
     setup() {
       return { args }
@@ -778,7 +779,7 @@ export const CustomErrorState: Story = {
     title: 'Data Import Failed',
     data: '{"invalid": json syntax',
   },
-  render: (args) => ({
+  render: (args: BtTableProps) => ({
     components: { BtTable },
     setup() {
       return { args }
@@ -884,7 +885,7 @@ export const DarkMode: Story = {
       default: 'dark',
     },
   },
-  render: (args) => ({
+  render: (args: BtTableProps) => ({
     components: { BtTable },
     setup() {
       return { args }
@@ -936,7 +937,7 @@ export const FullFeatured: Story = {
     maxRows: 10,
     footer: 'Data last updated: 2024-12-22',
   },
-  render: (args) => ({
+  render: (args: BtTableProps) => ({
     components: { BtTable },
     setup() {
       return { args }

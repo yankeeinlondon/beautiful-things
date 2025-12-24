@@ -1,35 +1,17 @@
 import { definePreset } from 'unocss'
 
 export interface BeautifulThingsOptions {
-  /** @default 'bt' */
-  prefix?: string
+    /** @default 'bt' */
+    prefix?: string
 }
 
-export const presetBeautifulThings = definePreset((options: BeautifulThingsOptions = {}) => {
-  const {
-    prefix = 'bt'
-  } = options
-
-  return {
-    name: 'beautiful-things-preset',
-    theme: {
-      colors: {
-        primary: 'var(--bt-primary)',
-        // Table colors
-        'table-border': 'var(--bt-table-border)',
-        'table-bg': 'var(--bt-table-bg)',
-        'table-header-bg': 'var(--bt-table-header-bg)',
-        'table-stripe-bg': 'var(--bt-table-stripe-bg)',
-        'table-hover-bg': 'var(--bt-table-hover-bg)',
-      }
-    },
-    shortcuts: [
-      // Example shortcut
-      {
+export const shortcuts = (prefix: string) => [
+    // Example shortcut
+    {
         [`${prefix}-btn`]: 'px-4 py-2 rounded shadow-sm inline-block cursor-pointer',
-      },
-      // Table shortcuts
-      {
+    },
+    // Table shortcuts
+    {
         // Base table wrapper - full width with border collapse
         [`${prefix}-table`]: 'w-full border-collapse bg-[var(--bt-table-bg)]',
 
@@ -74,15 +56,56 @@ export const presetBeautifulThings = definePreset((options: BeautifulThingsOptio
 
         // Sortable header cell - adds cursor pointer
         [`${prefix}-table-header-sortable`]: 'bg-[var(--bt-table-header-bg)] font-semibold text-left p-3 border-b-2 border-[var(--bt-table-border)] cursor-pointer select-none hover:bg-[var(--bt-table-hover-bg)]',
-      }
-    ],
-    rules: [
-      // Example rule
-      [/^bt-text-(.*)$/, ([, c]) => ({ color: c })]
-    ],
-    preflights: [
-      {
-        getCSS: () => `
+    }
+];
+
+export const safelist = [
+    // Safelist dynamic table classes
+    'bt-table',
+    'bt-table-header',
+    'bt-table-cell',
+    'bt-table-row',
+    'bt-table-row-striped',
+    'bt-table-responsive',
+    'bt-table-mobile',
+    'bt-table-mobile-row',
+    'bt-table-mobile-cell',
+    'bt-pagination',
+    'bt-pagination-btn',
+    'bt-pagination-btn-active',
+    'bt-table-container',
+    'bt-table-header-row',
+    'bt-table-header-sortable',
+]
+
+export const theme = {
+    colors: {
+        primary: 'var(--bt-primary)',
+        // Table colors
+        'table-border': 'var(--bt-table-border)',
+        'table-bg': 'var(--bt-table-bg)',
+        'table-header-bg': 'var(--bt-table-header-bg)',
+        'table-stripe-bg': 'var(--bt-table-stripe-bg)',
+        'table-hover-bg': 'var(--bt-table-hover-bg)',
+    }
+}
+
+export const presetBeautifulThings = definePreset((options: BeautifulThingsOptions = {}) => {
+    const {
+        prefix = 'bt'
+    } = options
+
+    return {
+        name: 'beautiful-things-preset',
+        theme,
+        shortcuts: shortcuts(prefix),
+        rules: [
+            // Example rule
+            [/^bt-text-(.*)$/, ([, c]) => ({ color: c })]
+        ],
+        preflights: [
+            {
+                getCSS: () => `
           :root {
             /* Primary color */
             --bt-primary: #3b82f6;
@@ -107,25 +130,8 @@ export const presetBeautifulThings = definePreset((options: BeautifulThingsOptio
             --bt-table-hover-bg: #2e2e2e;
           }
         `
-      }
-    ],
-    safelist: [
-      // Safelist dynamic table classes
-      'bt-table',
-      'bt-table-header',
-      'bt-table-cell',
-      'bt-table-row',
-      'bt-table-row-striped',
-      'bt-table-responsive',
-      'bt-table-mobile',
-      'bt-table-mobile-row',
-      'bt-table-mobile-cell',
-      'bt-pagination',
-      'bt-pagination-btn',
-      'bt-pagination-btn-active',
-      'bt-table-container',
-      'bt-table-header-row',
-      'bt-table-header-sortable',
-    ]
-  }
+            }
+        ],
+        safelist
+    }
 })
