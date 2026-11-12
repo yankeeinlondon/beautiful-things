@@ -1,193 +1,62 @@
-# Automatic Documentation
+# Autodocs and controls
 
-Storybook transforms JSDoc comments in your component source code into beautiful, searchable documentation. By enabling **Autodocs**, your documentation stays in sync with implementation automatically.
+Register `@storybook/addon-docs` in `main.ts`, then opt in with `tags: ['autodocs']` in component meta or globally in preview. Use `tags: ['!autodocs']` to opt out where inherited. Do not restore the old `docs.autodocs` configuration.
 
-## How It Works
+## Vue metadata
 
-Storybook parses your component's source code and extracts:
-
-- **TypeScript interfaces** or **Vue props** definitions
-- **JSDoc comments** describing each prop
-- **Default values** from your code logic
-- **Type information** for generating interactive controls
-
-This data populates the "Docs" tab with a table serving as single source of truth for developers and designers.
-
-## React Implementation
-
-React Storybook uses `react-docgen` to extract info from Types or Interfaces.
-
-### Component with JSDoc Comments
-
-```tsx
-// MyButton.tsx
-import React from 'react';
-
-interface MyButtonProps {
-  /**
-   * Determines the visual prominence of the button.
-   * @default 'secondary'
-   */
-  variant?: 'primary' | 'secondary' | 'outline';
-
-  /** The text content to display inside the button. */
-  label: string;
-
-  /** Optional click handler. */
-  onClick?: () => void;
-}
-
-/**
- * A versatile button component used for user actions across the platform.
- * Use this for submissions, navigation, or triggers.
- */
-export const MyButton = ({
-  variant = 'secondary',
-  label,
-  ...props
-}: MyButtonProps) => {
-  return (
-    <button className={`btn-${variant}`} {...props}>
-      {label}
-    </button>
-  );
-};
-```
-
-### Story with Autodocs Tag
-
-```tsx
-// MyButton.stories.tsx
-import type { Meta, StoryObj } from '@storybook/react';
-import { MyButton } from './MyButton';
-
-const meta: Meta<typeof MyButton> = {
-  title: 'Atoms/MyButton',
-  component: MyButton,
-  tags: ['autodocs'], // This generates the 'Docs' tab automatically
-};
-
-export default meta;
-type Story = StoryObj<typeof MyButton>;
-
-export const Primary: Story = {
-  args: {
-    label: 'Click Me',
-    variant: 'primary',
-  },
-};
-```
-
-## Vue 3 Implementation
-
-For Vue, Storybook uses `vue-docgen-api` which reads the `props` definition and comments directly above them.
-
-### Component with JSDoc Comments
+Use `framework.options.docgen: 'vue-component-meta'` in `main.ts` (see [setup](./setup.md)). The old `vue-docgen-api` default is deprecated in Storybook 10.6. Vue's language tools extract typed props, events, slots, and exposed members, including imported types. Verify the generated output: complex generics and compiler/tool version mismatches can still require explicit documentation.
 
 ```vue
+<!-- StatusBadge.vue -->
 <script setup lang="ts">
-defineProps({
-  /** The title of the card displayed in bold at the top. */
-  title: {
-    type: String,
-    required: true,
-  },
-
-  /**
-   * The image URL for the card background.
-   * Supports .jpg, .png, and .webp.
-   */
-  imageUrl: {
-    type: String,
-    default: 'https://placehold.co/400',
-  },
-
-  /** Controls the corner rounding of the card. */
-  rounded: {
-    type: Boolean,
-    default: false,
-  }
-});
+interface Props {
+  /** Visible status text. */
+  label: string;
+  /** Semantic status; defaults to neutral. */
+  tone?: 'neutral' | 'success' | 'danger';
+}
+withDefaults(defineProps<Props>(), { tone: 'neutral' });
 </script>
 
 <template>
-  <div :class="['card', { 'is-rounded': rounded }]">
-    <img :src="imageUrl" alt="Card background" />
-    <h3>{{ title }}</h3>
-  </div>
+  <span :data-tone="tone">{{ label }}</span>
 </template>
 ```
 
-### Story with Autodocs Tag
-
 ```ts
-// Card.stories.ts
-import type { Meta, StoryObj } from '@storybook/vue3';
-import Card from './Card.vue';
+// StatusBadge.stories.ts
+import type { Meta, StoryObj } from '@storybook/vue3-vite';
+import StatusBadge from './StatusBadge.vue';
 
-const meta: Meta<typeof Card> = {
-  title: 'Components/Card',
-  component: Card,
+const meta = {
+  component: StatusBadge,
   tags: ['autodocs'],
-};
-
-export default meta;
-type Story = StoryObj<typeof Card>;
-
-export const Default: Story = {
-  args: {
-    title: 'Sample Card',
-    imageUrl: 'https://placehold.co/400',
-    rounded: false,
+  args: { label: 'Ready' },
+  argTypes: {
+    tone: {
+      control: 'select',
+      options: ['neutral', 'success', 'danger'],
+      description: 'Semantic status, also conveyed by the visible label.',
+      table: { defaultValue: { summary: 'neutral' } },
+    },
   },
-};
+} satisfies Meta<typeof StatusBadge>;
+export default meta;
+type Story = StoryObj<typeof meta>;
+export const Default: Story = {};
+export const Success: Story = { args: { tone: 'success' } };
 ```
 
-## The ArgTypes Table
+Keep runtime defaults in the component. `args` supplies a story value; `table.defaultValue.summary` documents a default and does not implement one. Likewise JSDoc `@default` text does not set a runtime value. Use comments that explain behavior, constraints, and event/slot payloads. For slot and event declarations, use documented `defineSlots`/`defineEmits` types; see [Vue integration](./vue-integration.md).
 
-When you view the **Docs** tab, Storybook generates a table with these columns:
+Controls edit serializable args. An event should be an explicit listener spy, not a text control. Slot functions, component objects, and complex service dependencies need a render wrapper or finite `argTypes.mapping`. Check imported-type resolution and tsconfig inclusion when metadata is missing; do not paper over a docgen failure with a fabricated prop table.
 
-| Column | Description |
-|--------|-------------|
-| **Property** | The prop name (e.g., `variant`, `label`) |
-| **Description** | The JSDoc comment you wrote |
-| **Default** | The default value extracted from code |
-| **Control** | Live UI (toggle, text box, color picker) to change the prop in real-time |
+## React comparison
 
-## Advanced JSDoc Tags
+For React/Vite use `Meta`/`StoryObj` from `@storybook/react-vite` and `StoryObj<typeof meta>`. Storybook defaults to `react-docgen`; select `typescript.reactDocgen: 'react-docgen-typescript'` when needed for extraction that the default cannot handle, considering its performance cost. This React setting does not configure Vue docgen.
 
-You can use additional JSDoc tags for richer documentation:
+## Inspect the result
 
-```tsx
-interface AdvancedProps {
-  /**
-   * The size of the component.
-   * @default 'medium'
-   * @see {@link https://design.yourcompany.com/sizing Design System Sizing Guide}
-   */
-  size?: 'small' | 'medium' | 'large';
+Check the generated Docs page, prop descriptions and defaults, union controls, and event/slot tables for a representative component. Document usage and accessibility behavior separately in MDX; auto-extraction does not provide complete usage guidance or guarantee that every type becomes a usable control.
 
-  /**
-   * Accessible label for screen readers.
-   * @required
-   * @example "Submit form"
-   */
-  ariaLabel: string;
-}
-```
-
-## Why This Matters
-
-- **Zero Maintenance** - Write documentation while writing code, no separate doc files
-- **Consistency** - Every component follows the same documentation structure
-- **Accessibility** - Use `@link` tags to reference WCAG guidelines or design system docs
-- **Designer-Friendly** - Non-technical stakeholders can understand props without reading TypeScript
-- **Always Up-to-Date** - If you change a prop name or type, docs update automatically
-
-## Best Practices
-
-1. **Write JSDoc comments for all props** - Even if the name seems obvious
-2. **Include `@default` tags** - Makes it clear what happens if a prop is omitted
-3. **Use union types for enums** - `'primary' | 'secondary'` generates a select control
-4. **Add component-level JSDoc** - The comment above the component definition becomes the overview
-5. **Link to external resources** - Use `@see` or `@link` to reference design specs
+Sources: [Autodocs](https://storybook.js.org/docs/writing-docs/autodocs), [ArgTypes](https://storybook.js.org/docs/api/arg-types), [Vue docgen](https://storybook.js.org/docs/get-started/frameworks/vue3-vite), [React TypeScript configuration](https://storybook.js.org/docs/configure/integration/typescript).

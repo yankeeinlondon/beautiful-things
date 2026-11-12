@@ -1,192 +1,75 @@
 ---
 name: storybook
-description: Expert knowledge for building component libraries and design systems with Storybook, the industry-standard frontend workshop for developing, testing, and documenting UI components in isolation for React, Vue, and other frameworks
-last_updated: 2025-12-22T00:00:00Z
-hash: 3880a14f3f33d5fd
+description: Build, document, test, and publish Storybook component libraries, with Vue 3 and Vite guidance for typed stories, slots, events, v-model, app plugins, and Vapor interop. Also covers React stories, Autodocs, MDX, MSW, accessibility, and design integrations.
+metadata:
+  last_verified: '2026-11-11'
+  storybook_baseline: '10.6.7'
 ---
 
 # Storybook
 
-Storybook is the industry-standard "frontend workshop" for building UI components in isolation. It functions as a living documentation site and sandbox, allowing developers to develop, test, and showcase components without the complexity of a full application.
+Use this skill for component stories, documentation, and browser tests. Examples target stable **Storybook 10.6.7**, verified against the npm `latest` release and official 10.6 docs on 2026-11-11. Check current releases and installed peer dependencies before future upgrades; do not treat this baseline as a permanent latest-version claim.
 
-## Core Principles
+## Working rules
 
-- **Isolation First** - Components render in an iframe, eliminating side effects from global CSS or state management
-- **Stories as State Snapshots** - Each story captures a specific component configuration (Loading, Error, Success states)
-- **Component Story Format (CSF 3.0)** - Standard based on ES6 modules, portable to testing frameworks like Jest/Vitest
-- **Autodocs via Comments** - JSDoc comments automatically generate documentation tables
-- **MSW for API Mocking** - Mock Service Worker intercepts network requests at browser level, no backend needed
-- **Interaction Testing** - Play functions simulate user behavior using Testing Library utilities
-- **Accessibility Built-in** - Axe-core integration catches WCAG violations before production
-- **Figma Integration** - View designs alongside live components in the same interface
-- **MDX for Storytelling** - Combine Markdown with interactive components for design system docs
+- Inspect `package.json`, the lockfile, `.storybook/`, and the project's Vite/Vitest configuration first. Keep core Storybook packages on matching versions; independently versioned integrations have their own compatibility ranges.
+- Use ESM configuration and types from the installed framework package (`@storybook/vue3-vite` here; `@storybook/react-vite` for React/Vite).
+- Use CSF 3 object stories with `satisfies Meta<typeof Component>` and `StoryObj<typeof meta>`. CSF Next remains a preview; check framework support before adopting its factory APIs.
+- Use `storybook/test` for spies and assertions, `storybook/preview-api` for Storybook hooks, and `@storybook/addon-docs/blocks` for Doc Blocks.
+- Describe meaningful states with args. A preview iframe separates the workshop from the surrounding app; it does **not** reset module singletons, plugin stores, browser storage, or every story's CSS.
+- Prefer Vue examples in this repository. Vue templates, emitted events, slots, and application setup differ from React; MDX itself uses React/JSX even for Vue projects.
 
-## Quick Reference
+## Minimal Vue story
 
-### Basic Story Structure (React)
-
-```tsx
-import type { Meta, StoryObj } from '@storybook/react';
-import { MyButton } from './MyButton';
-
-const meta: Meta<typeof MyButton> = {
-  title: 'Components/MyButton',
-  component: MyButton,
-  tags: ['autodocs'],
-  argTypes: {
-    backgroundColor: { control: 'color' },
-  },
-};
-
-export default meta;
-type Story = StoryObj<typeof MyButton>;
-
-export const Primary: Story = {
-  args: {
-    label: 'Click Me',
-    primary: true,
-  },
-};
-```
-
-### Basic Story Structure (Vue 3)
+Assumes `MyButton.vue` accepts a `label` prop and declares a `click` event.
 
 ```ts
-import type { Meta, StoryObj } from '@storybook/vue3';
+import type { Meta, StoryObj } from '@storybook/vue3-vite';
+import { expect, fn } from 'storybook/test';
 import MyButton from './MyButton.vue';
 
-const meta: Meta<typeof MyButton> = {
-  title: 'Components/MyButton',
+const meta = {
   component: MyButton,
   tags: ['autodocs'],
-};
-
+  args: { label: 'Save', onClick: fn() },
+} satisfies Meta<typeof MyButton>;
 export default meta;
-type Story = StoryObj<typeof MyButton>;
+type Story = StoryObj<typeof meta>;
 
-export const Default: Story = {
-  render: (args) => ({
-    components: { MyButton },
-    setup() {
-      return { args };
-    },
-    template: '<MyButton v-bind="args" />',
-  }),
-  args: {
-    label: 'Vue Button',
-    size: 'medium',
+export const Default: Story = {};
+export const Clicked: Story = {
+  play: async ({ args, canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Save' }));
+    await expect(args.onClick).toHaveBeenCalledOnce();
   },
 };
 ```
 
-## Topics
+No custom render function is needed for a props-only story. Add one when composing slots, providers, or a controlled parent.
 
-### Setup & Configuration
+## Read the relevant reference
 
-- [Project Setup](./setup.md) - Installation, package.json, main.ts and preview.ts configuration
-- [Publishing](./publishing.md) - Building static sites, deployment options, Chromatic vs GitHub Pages
+| Task | Reference |
+| --- | --- |
+| Install, upgrade, configure Vite/preview, diagnose old APIs | [Setup](./setup.md) |
+| Vue templates, slots, emits, v-model, Pinia/router, Vapor | [Vue integration](./vue-integration.md) |
+| Extract props, events, slots and types; configure controls | [Autodocs](./autodocs.md) |
+| Write MDX pages and render Vue stories in them | [MDX](./mdx-docs.md) |
+| Play functions, lifecycle cleanup, Vitest browser tests, CI | [Interaction testing](./interaction-testing.md) |
+| Axe checks, failing CI, keyboard and focus checks | [Accessibility](./accessibility.md) |
+| Network mocks and deterministic loading/error states | [MSW](./msw-mocking.md) |
+| Static output, hosting, visual review, composition | [Publishing](./publishing.md) |
+| Figma embedding and Storybook Connect | [Figma](./figma.md) |
 
-### Documentation
+## Repository context
 
-- [Automatic Documentation](./autodocs.md) - JSDoc comments, ArgTypes tables, react-docgen and vue-docgen-api
-- [Design System Docs](./mdx-docs.md) - MDX for storytelling, Doc Blocks, theme pages
+This repo already has Vue/Vite, UnoCSS, `vue-component-meta`, and the Vitest addon. Follow the existing `pnpm` scripts. Read `.storybook/main.ts`, `.storybook/preview.ts`, `vitest.storybook.config.ts`, and `tests/storybook.setup.ts` before changing setup. Preserve the SFC TypeScript registration bridge and existing UnoCSS plugin ownership; these solve project-specific integration issues.
 
-### Testing & Quality
+The project pins a Vue 3.6 release candidate for Vapor. See [local Vapor notes](../../../docs/storybook-with-vapor.md) and [Vue integration](./vue-integration.md#vapor-in-this-repository) before changing its compiler or renderer. A successful Storybook build alone does not verify Vapor behavior.
 
-- [Interaction Testing](./interaction-testing.md) - Play functions, Testing Library integration, visual debugging
-- [Accessibility Testing](./accessibility.md) - a11y addon, Axe-core, vision simulation, CI/CD audits
-- [MSW API Mocking](./msw-mocking.md) - Mock Service Worker setup, handler configuration, edge cases
+## Authoritative references
 
-### Integration
-
-- [Figma Integration](./figma.md) - addon-designs setup, viewing Figma in Storybook, Storybook Connect plugin
-
-## Common Patterns
-
-### Global Decorator (Theme Provider)
-
-```tsx
-// .storybook/preview.tsx
-import { Preview } from '@storybook/react';
-import { ThemeProvider } from '../src/context/ThemeContext';
-
-const preview: Preview = {
-  decorators: [
-    (Story) => (
-      <ThemeProvider>
-        <div style={{ padding: '3em' }}>
-          <Story />
-        </div>
-      </ThemeProvider>
-    ),
-  ],
-};
-
-export default preview;
-```
-
-### MSW Mock Handlers
-
-```tsx
-// Success and Error States
-export const Success: Story = {
-  parameters: {
-    msw: {
-      handlers: [
-        http.get('/api/user', () => {
-          return HttpResponse.json({ name: 'Jane Doe' });
-        }),
-      ],
-    },
-  },
-};
-
-export const ErrorState: Story = {
-  parameters: {
-    msw: {
-      handlers: [
-        http.get('/api/user', () => {
-          return new HttpResponse(null, { status: 500 });
-        }),
-      ],
-    },
-  },
-};
-```
-
-### Play Function for Interaction Testing
-
-```tsx
-import { expect, userEvent, within } from '@storybook/test';
-
-export const FilledForm: Story = {
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.type(canvas.getByTestId('email'), 'user@example.com');
-    await userEvent.click(canvas.getByRole('button'));
-    const feedback = await canvas.findByText('Welcome back!');
-    await expect(feedback).toBeInTheDocument();
-  },
-};
-```
-
-## Framework Support
-
-Storybook supports React, Vue, Angular, Svelte, Web Components, and more. The CSF format is framework-agnostic - only the component imports and render methods differ.
-
-## Alternatives Comparison
-
-| Feature | Storybook | Ladle | Histoire |
-|---------|-----------|-------|----------|
-| Speed | Moderate | Extremely Fast | Fast |
-| Ecosystem | 1000+ Addons | Minimal | Growing |
-| Frameworks | All major | React only | Vue, Svelte |
-| Best For | Enterprise design systems | Prototyping | Vue-centric projects |
-
-## Resources
-
-- [Official Storybook Docs](https://storybook.js.org/docs)
-- [Component Story Format (CSF)](https://storybook.js.org/docs/api/csf)
-- [Storybook Addons](https://storybook.js.org/addons)
-- [Mock Service Worker](https://mswjs.io/)
-- [Chromatic](https://www.chromatic.com/)
+- [Vue/Vite framework](https://storybook.js.org/docs/get-started/frameworks/vue3-vite)
+- [Storybook 10 migration](https://storybook.js.org/docs/releases/migration-guide) and [8 → 9 migration](https://storybook.js.org/docs/releases/migration-guide-from-older-version)
+- [CSF](https://storybook.js.org/docs/api/csf) and [TypeScript stories](https://storybook.js.org/docs/writing-stories/typescript)
+- [Release registry](https://registry.npmjs.org/storybook/latest)

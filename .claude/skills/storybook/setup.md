@@ -1,223 +1,108 @@
-# Project Setup
+# Setup and upgrades
 
-Setting up Storybook for a production-grade component library requires proper configuration of dependencies, build tools, and core files.
+Verified for Storybook 10.6.7 on 2026-11-11. Use the repo's existing setup when working here; the scaffolding commands below are for new projects.
 
 ## Installation
 
-### Quick Start (Auto-configured)
+```sh
+# In an existing Vue/Vite project
+pnpm create storybook@latest
 
-```bash
-npx storybook@latest init
+# In an existing Storybook project: inspect changes from the automigrations
+pnpm dlx storybook@latest upgrade
+pnpm exec storybook doctor
 ```
 
-This scaffolds the `.storybook` folder, installs dependencies, and detects your framework automatically.
+Storybook 10 distributes ESM only. Its migration guide specifies Node 20.19+ or 22.12+; use a supported Node LTS satisfying **all** installed tools. This repo's engine is stricter (`^22.18.0 || >=24.0.0`). Do not copy old Node 20 CI pins into this project. Upgrade an 8.x project through 9 before 10, following each migration guide.
 
-### Manual Installation
+For manual Vue setup, these are the core and optional documentation/testing packages at the verified baseline:
 
-For more control, install dependencies separately:
-
-```bash
-# Core packages
-npm install --save-dev storybook @storybook/react-vite @storybook/react
-# Or for Vue
-npm install --save-dev storybook @storybook/vue3-vite @storybook/vue3
-
-# Essential addons
-npm install --save-dev @storybook/addon-essentials @storybook/addon-interactions @storybook/addon-a11y
-
-# Testing utilities
-npm install --save-dev @storybook/test @storybook/test-runner
-
-# MSW for API mocking
-npm install --save-dev msw msw-storybook-addon
+```sh
+pnpm add -D storybook@10.6.7 @storybook/vue3-vite@10.6.7
+pnpm add -D @storybook/addon-docs@10.6.7 @storybook/addon-a11y@10.6.7
+# Let the CLI configure browser tests if they are not already configured
+pnpm exec storybook add @storybook/addon-vitest
 ```
 
-## Package.json Scripts
+Install Vue, Vite, TypeScript, and Vue language tools to compatible versions for the target project. Use framework peer ranges, not a stale hardcoded dependency manifest. The Vue/Vite framework re-exports renderer types; a separate direct `@storybook/vue3` dependency is unnecessary for these examples.
 
-### React Component Library
+## Main and preview
 
-```json
-{
-  "name": "@your-org/react-ui-library",
-  "version": "1.0.0",
-  "type": "module",
-  "scripts": {
-    "dev": "storybook dev -p 6006",
-    "build": "tsc && vite build",
-    "build-storybook": "storybook build",
-    "test-storybook": "test-storybook"
-  },
-  "devDependencies": {
-    "@storybook/addon-a11y": "^8.0.0",
-    "@storybook/addon-essentials": "^8.0.0",
-    "@storybook/addon-interactions": "^8.0.0",
-    "@storybook/react": "^8.0.0",
-    "@storybook/react-vite": "^8.0.0",
-    "@storybook/test": "^8.0.0",
-    "@storybook/test-runner": "^0.17.0",
-    "msw": "^2.2.0",
-    "msw-storybook-addon": "^2.0.0",
-    "storybook": "^8.0.0",
-    "vite": "^5.2.0"
-  },
-  "msw": {
-    "workerDirectory": "public"
-  }
-}
-```
-
-### Vue 3 Component Library
-
-```json
-{
-  "name": "@your-org/vue-ui-library",
-  "version": "1.0.0",
-  "type": "module",
-  "scripts": {
-    "dev": "storybook dev -p 6006",
-    "build": "vue-tsc && vite build",
-    "build-storybook": "storybook build",
-    "test-storybook": "test-storybook"
-  },
-  "devDependencies": {
-    "@storybook/addon-a11y": "^8.0.0",
-    "@storybook/addon-essentials": "^8.0.0",
-    "@storybook/addon-interactions": "^8.0.0",
-    "@storybook/vue3": "^8.0.0",
-    "@storybook/vue3-vite": "^8.0.0",
-    "@storybook/test": "^8.0.0",
-    "@storybook/test-runner": "^0.17.0",
-    "@vitejs/plugin-vue": "^5.0.0",
-    "msw": "^2.2.0",
-    "msw-storybook-addon": "^2.0.0",
-    "storybook": "^8.0.0",
-    "vite": "^5.2.0",
-    "vue-tsc": "^2.0.0"
-  },
-  "msw": {
-    "workerDirectory": "public"
-  }
-}
-```
-
-## Configuration Files
-
-### .storybook/main.ts (The Engine)
-
-This file defines the technical setup - framework, addons, and story locations.
-
-```typescript
-import type { StorybookConfig } from '@storybook/react-vite'; // Or @storybook/vue3-vite
+```ts
+// .storybook/main.ts
+import type { StorybookConfig } from '@storybook/vue3-vite';
 
 const config: StorybookConfig = {
-  // Story file locations
-  stories: ['../src/**/*.mdx', '../src/**/*.stories.@(js|jsx|mjs|ts|tsx)'],
-
+  stories: ['../src/**/*.mdx', '../src/**/*.stories.@(js|ts|tsx)'],
   addons: [
-    '@storybook/addon-essentials',   // Controls, Actions, Viewport
-    '@storybook/addon-interactions', // Play functions
-    '@storybook/addon-a11y',         // Accessibility auditing
-    '@storybook/addon-designs',      // Figma integration
+    '@storybook/addon-docs',
+    '@storybook/addon-a11y',
+    '@storybook/addon-vitest',
   ],
-
   framework: {
-    name: '@storybook/react-vite',   // Or '@storybook/vue3-vite'
-    options: {},
+    name: '@storybook/vue3-vite',
+    options: { docgen: 'vue-component-meta' },
   },
-
-  docs: {
-    autodocs: 'tag', // Generate docs for stories tagged with 'autodocs'
-  },
-
-  staticDirs: ['../public'], // Required for MSW worker
+  // Add staticDirs: ['../public'] when that directory exists (e.g. for MSW).
 };
-
 export default config;
 ```
 
-### .storybook/preview.ts (The Environment)
-
-This file controls how stories are rendered - global decorators, parameters, and loaders.
-
-```typescript
-import type { Preview } from '@storybook/react'; // Or @storybook/vue3
-import { initialize, mswLoader } from 'msw-storybook-addon';
-
-// Initialize MSW
-initialize({
-  onUnhandledRequest: 'bypass', // Don't warn about static assets
-});
+```ts
+// .storybook/preview.ts
+import type { Preview } from '@storybook/vue3-vite';
 
 const preview: Preview = {
   parameters: {
-    controls: {
-      matchers: {
-        color: /(background|color)$/i,
-        date: /Date$/i,
-      },
-    },
-    layout: 'centered', // Center components in canvas
+    layout: 'centered',
+    controls: { matchers: { color: /(background|color)$/i, date: /Date$/i } },
   },
-
-  // Enable MSW loader globally
-  loaders: [mswLoader],
-
-  // Global decorators (example: padding wrapper)
-  decorators: [
-    (Story) => (
-      <div style={{ margin: '3em' }}>
-        <Story />
-      </div>
-    ),
-  ],
+  decorators: [() => ({ template: '<div style="padding: 2rem"><story /></div>' })],
 };
-
 export default preview;
 ```
 
-## MSW Initialization
+Import preview CSS in `preview.ts`, never assume styles or plugins from the application's `main.ts` run in Storybook. Here the preview imports `virtual:uno.css` and the reset, and Vite owns the UnoCSS plugin. Storybook reuses the project's Vite config; use `viteFinal` with `mergeConfig` only for necessary additions and avoid registering the Vue/UnoCSS plugins twice.
 
-After installing MSW, generate the service worker file:
+Ensure the effective Vite config includes `@vitejs/plugin-vue`. A standalone configuration directory may resolve a different project root; without that plugin, raw `.vue` files reach the JavaScript parser and fail. A minimal Vue project config is:
 
-```bash
-npx msw init public/
+```ts
+// vite.config.ts; requires @vitejs/plugin-vue as a dev dependency
+import { defineConfig } from 'vite';
+import vue from '@vitejs/plugin-vue';
+
+export default defineConfig({ plugins: [vue()] });
 ```
 
-This creates `public/mockServiceWorker.js` which intercepts network requests in the browser.
+For React/Vite, use `@storybook/react-vite`, JSX decorators in `preview.tsx`, and React components. Do not paste a JSX decorator into Vue's `preview.ts`.
 
-## Recommended Folder Structure
+## Scripts and verification
 
-```text
-.
-├── .storybook/
-│   ├── main.ts          # Storybook configuration
-│   └── preview.ts       # Global decorators, MSW setup
-├── public/
-│   └── mockServiceWorker.js
-├── src/
-│   ├── components/
-│   │   ├── Button/
-│   │   │   ├── Button.tsx (or .vue)
-│   │   │   ├── Button.stories.tsx (or .ts)
-│   │   │   ├── Button.test.ts
-│   │   │   └── Button.mdx
-│   └── index.ts         # Main export entry point
-├── package.json
-└── tsconfig.json
+```json
+{
+  "scripts": {
+    "storybook": "storybook dev -p 6006",
+    "build-storybook": "storybook build",
+    "test:story": "vitest run -c vitest.storybook.config.ts"
+  }
+}
 ```
 
-## Implementation Checklist
+After setup changes, run the project's type check, browser story tests, and static build. Check Controls and Docs in the rendered UI when metadata or decorators change.
 
-1. **Run `npx storybook@latest init`** - Auto-scaffold basics
-2. **Initialize MSW** - Run `npx msw init public/`
-3. **Update configs** - Customize `main.ts` and `preview.ts`
-4. **Add smoke test** - Create a simple `Button.stories.ts` to verify setup
-5. **Start dev server** - `npm run dev` (Storybook runs on port 6006 by default)
+## Old examples to migrate
 
-## Build Engine Benefits
+| Obsolete pattern | Storybook 10 approach |
+| --- | --- |
+| `@storybook/addon-essentials` and separate controls/actions/viewport addons | Essentials features are in core; keep explicit optional addons such as docs and a11y |
+| `@storybook/addon-interactions` | Interaction tooling is in core; use the Vitest addon for automated story tests |
+| `@storybook/test` | `storybook/test` |
+| `@storybook/blocks` | `@storybook/addon-docs/blocks` |
+| `@storybook/preview-api`, `@storybook/manager-api`, `@storybook/theming` | `storybook/preview-api`, `storybook/manager-api`, `storybook/theming` |
+| `docs.autodocs: 'tag'` | `tags: ['autodocs']` in preview, meta, or story plus the docs addon |
+| `features.storyStoreV7`, `features.buildStoriesJson` | Remove obsolete flags; modern story indexing is built in |
+| CommonJS `require`/`module.exports` in main/presets | ESM imports and default export |
 
-Both React and Vue setups use **Vite** via `@storybook/react-vite` or `@storybook/vue3-vite`:
+The test-runner is still an alternative for supported setups needing a running Storybook; it is not the default Vue/Vite path. See [testing](./interaction-testing.md).
 
-- **Instant HMR** - Hot Module Replacement updates components without full refresh
-- **Fast builds** - Significantly faster than Webpack-based Storybook
-- **Native ESM** - Modern module resolution, no bundler overhead in dev
+Sources: [installation](https://storybook.js.org/docs/get-started/install), [Vite](https://storybook.js.org/docs/builders/vite), [10 migration](https://storybook.js.org/docs/releases/migration-guide), [9 migration](https://storybook.js.org/docs/releases/migration-guide-from-older-version).
