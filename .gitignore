@@ -63,3 +63,6 @@ storybook-static/
 
 # Browser test failure artifacts
 .vitest/
+
+# Temporary declaration sources
+.build-types/

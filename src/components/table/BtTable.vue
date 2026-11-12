@@ -1,4 +1,4 @@
-<script setup lang="ts" generic="TRow extends Record<string, unknown> = Record<string, unknown>">
+<script setup vapor lang="ts" generic="TRow extends Record<string, unknown> = Record<string, unknown>">
 /**
  * BtTable - Core Table Component (Vapor Mode Compatible)
  *

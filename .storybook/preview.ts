@@ -7,12 +7,12 @@ import 'virtual:uno.css';
 import '@unocss/reset/tailwind.css';
 
 setup((app) => {
-  app.use(vaporInteropPlugin);
+  if (__BT_RENDER_MODE__ === 'vapor') app.use(vaporInteropPlugin);
 });
 
 const preview: Preview = {
   parameters: {
-    // ... controls and docs
+    renderingMode: __BT_RENDER_MODE__,
   },
   decorators: [
     withThemeByDataAttribute({

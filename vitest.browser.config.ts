@@ -8,7 +8,7 @@ export default defineConfig({
   plugins: [vue(), UnoCSS()],
   optimizeDeps: { include: ['papaparse'] },
   test: {
-    include: ['vitest-example/**/*.test.ts', 'tests/vapor-mode/**/*.browser.spec.ts'],
+    include: ['vitest-example/**/*.test.ts', 'tests/interop/**/*.browser.spec.ts'],
     browser: {
       enabled: true,
       provider: playwright(),

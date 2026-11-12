@@ -5,3 +5,5 @@ declare module '*.vue' {
   const component: DefineComponent<Record<string, any>, Record<string, any>, any>
   export default component
 }
+
+declare const __BT_RENDER_MODE__: 'vapor' | 'vdom'

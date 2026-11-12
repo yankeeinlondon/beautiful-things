@@ -19,7 +19,7 @@ function host() {
 }
 
 describe('Vapor runtime', () => {
-  it('supports table slots, updates and pagination inside a Vapor app', async () => {
+  it('supports a VDOM child, table slots, updates and pagination inside a Vapor app', async () => {
     app = createVaporApp(LibraryInterop).use(vaporInteropPlugin)
     const root = host()
     app.mount(root)
@@ -34,6 +34,9 @@ describe('Vapor runtime', () => {
     root.querySelector<HTMLButtonElement>('button[aria-label="Go to page 2 (next)"]')!.click()
     await nextTick()
     expect(root.querySelector('[role="status"]')?.textContent).toContain('Page 2 of 2')
+    root.querySelector<HTMLButtonElement>('[data-testid="vdom-counter"]')!.click()
+    await nextTick()
+    expect(root.querySelector('[data-testid="vdom-counter"]')?.textContent).toBe('VDOM: 1')
   })
 
   it('renders and updates state in a pure Vapor app', async () => {

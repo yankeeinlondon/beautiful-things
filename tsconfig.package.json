@@ -1,0 +1,8 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "tsBuildInfoFile": ".vitest/package.tsbuildinfo"
+  },
+  "include": ["tests/package", "src/env.d.ts"],
+  "exclude": []
+}

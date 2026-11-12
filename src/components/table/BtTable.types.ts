@@ -11,7 +11,7 @@
  * - string: CSV, TSV, or JSON string
  * - readonly Record<string, unknown>[]: Direct JavaScript object array
  */
-export type TableData = string | readonly Record<string, unknown>[]
+export type TableData<TRow extends Record<string, unknown> = Record<string, unknown>> = string | readonly TRow[]
 
 /**
  * Column definition for table display
@@ -36,7 +36,7 @@ export interface ColumnDefinition<TRow extends Record<string, unknown> = Record<
  */
 export interface BtTableProps<TRow extends Record<string, unknown> = Record<string, unknown>> {
   /** Table data in any supported format (CSV, TSV, JSON, or object array) */
-  data?: TableData
+  data?: TableData<TRow>
   /** Optional table title displayed above the table */
   title?: string
   /** Optional footer text displayed below the table */

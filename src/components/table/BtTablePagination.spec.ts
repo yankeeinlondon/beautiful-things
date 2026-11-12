@@ -5,8 +5,14 @@
  * Covers button states, page change events, ARIA attributes, and slot customization.
  */
 
-import { describe, it, expect, vi } from 'vitest'
-import { mount } from '@vue/test-utils'
+import PaginationPreviousButtonHost from '../../../tests/fixtures/rendering/PaginationPreviousButtonHost.vue'
+import PaginationNextButtonHost from '../../../tests/fixtures/rendering/PaginationNextButtonHost.vue'
+import PaginationPageInfoHost from '../../../tests/fixtures/rendering/PaginationPageInfoHost.vue'
+import PaginationScopedPageInfoHost from '../../../tests/fixtures/rendering/PaginationScopedPageInfoHost.vue'
+import PaginationOverrideHost from '../../../tests/fixtures/rendering/PaginationOverrideHost.vue'
+
+import { describe, it, expect } from 'vitest'
+import { mount } from '../../../tests/support/mount'
 import BtTablePagination from './BtTablePagination.vue'
 
 describe('BtTablePagination', () => {
@@ -117,6 +123,7 @@ describe('BtTablePagination', () => {
   describe('Page Change Events', () => {
     it('emits page-change event when next button clicked', async () => {
       const wrapper = mount(BtTablePagination, {
+        events: ['page-change', 'previous', 'next'],
         props: {
           currentPage: 2,
           totalPages: 5,
@@ -132,6 +139,7 @@ describe('BtTablePagination', () => {
 
     it('emits page-change event when previous button clicked', async () => {
       const wrapper = mount(BtTablePagination, {
+        events: ['page-change', 'previous', 'next'],
         props: {
           currentPage: 3,
           totalPages: 5,
@@ -147,6 +155,7 @@ describe('BtTablePagination', () => {
 
     it('emits next event when next button clicked', async () => {
       const wrapper = mount(BtTablePagination, {
+        events: ['page-change', 'previous', 'next'],
         props: {
           currentPage: 2,
           totalPages: 5,
@@ -161,6 +170,7 @@ describe('BtTablePagination', () => {
 
     it('emits previous event when previous button clicked', async () => {
       const wrapper = mount(BtTablePagination, {
+        events: ['page-change', 'previous', 'next'],
         props: {
           currentPage: 2,
           totalPages: 5,
@@ -175,6 +185,7 @@ describe('BtTablePagination', () => {
 
     it('does not emit events when disabled buttons are clicked', async () => {
       const wrapper = mount(BtTablePagination, {
+        events: ['page-change', 'previous', 'next'],
         props: {
           currentPage: 1,
           totalPages: 5,
@@ -190,6 +201,7 @@ describe('BtTablePagination', () => {
 
     it('does not emit events when component is disabled', async () => {
       const wrapper = mount(BtTablePagination, {
+        events: ['page-change', 'previous', 'next'],
         props: {
           currentPage: 2,
           totalPages: 5,
@@ -300,9 +312,7 @@ describe('BtTablePagination', () => {
           currentPage: 2,
           totalPages: 5,
         },
-        slots: {
-          'prev-button': '<span class="custom-prev">← Prev</span>',
-        },
+        host: PaginationPreviousButtonHost,
       })
 
       const prevButton = wrapper.findAll('button.bt-pagination-btn')[0]
@@ -316,9 +326,7 @@ describe('BtTablePagination', () => {
           currentPage: 2,
           totalPages: 5,
         },
-        slots: {
-          'next-button': '<span class="custom-next">Next →</span>',
-        },
+        host: PaginationNextButtonHost,
       })
 
       const nextButton = wrapper.findAll('button.bt-pagination-btn')[1]
@@ -332,9 +340,7 @@ describe('BtTablePagination', () => {
           currentPage: 2,
           totalPages: 5,
         },
-        slots: {
-          'page-info': '<div class="custom-info">Custom Page Info</div>',
-        },
+        host: PaginationPageInfoHost,
       })
 
       const pageInfo = wrapper.find('.bt-pagination-info')
@@ -348,13 +354,7 @@ describe('BtTablePagination', () => {
           currentPage: 3,
           totalPages: 7,
         },
-        slots: {
-          'page-info': `
-            <template #page-info="{ currentPage, totalPages }">
-              <span>{{ currentPage }}/{{ totalPages }}</span>
-            </template>
-          `,
-        },
+        host: PaginationScopedPageInfoHost,
       })
 
       const pageInfo = wrapper.find('.bt-pagination-info')
@@ -368,9 +368,7 @@ describe('BtTablePagination', () => {
           currentPage: 2,
           totalPages: 5,
         },
-        slots: {
-          default: '<div class="custom-pagination">Completely custom</div>',
-        },
+        host: PaginationOverrideHost,
       })
 
       expect(wrapper.find('.custom-pagination').exists()).toBe(true)

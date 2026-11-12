@@ -1,4 +1,4 @@
-<script setup lang="ts">
+<script setup vapor lang="ts">
 /**
  * BtTablePagination - Pagination Controls Component (Vapor Mode Compatible)
  *

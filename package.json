@@ -2,17 +2,31 @@
   "name": "beautiful-things",
   "version": "1.0.0",
   "description": "",
-  "main": "index.js",
   "scripts": {
     "test": "vitest run",
-    "test:story": "vitest run -c vitest.storybook.config.ts",
+    "test:story": "node tooling/run-mode.mjs both test:story",
     "test:watch": "vitest",
     "test:source": "pnpm exec vue-tsc -p ./tsconfig.json --noEmit",
     "test:ui": "vitest --ui",
     "test:coverage": "vitest run --coverage",
-    "storybook": "storybook dev -p 6006",
-    "build-storybook": "storybook build",
-    "test:browser": "vitest run --config=vitest.browser.config.ts"
+    "storybook": "node tooling/run-mode.mjs vapor storybook",
+    "build-storybook": "node tooling/run-mode.mjs both build-storybook",
+    "test:browser": "vitest run --config=vitest.browser.config.ts",
+    "build": "pnpm build:vapor && pnpm build:vdom && pnpm build:preset && pnpm build:types",
+    "build:vapor": "vite build -c tooling/library-build.ts --mode vapor",
+    "build:vdom": "vite build -c tooling/library-build.ts --mode vdom",
+    "build:preset": "vite build -c tooling/library-build.ts --mode preset",
+    "build:types": "node --experimental-strip-types tooling/declarations.ts",
+    "test:vapor": "vitest run --project components-vapor",
+    "test:vdom": "vitest run --project components-vdom",
+    "test:unit": "vitest run --project unit",
+    "test:story:vapor": "node tooling/run-mode.mjs vapor test:story",
+    "test:story:vdom": "node tooling/run-mode.mjs vdom test:story",
+    "storybook:vapor": "node tooling/run-mode.mjs vapor storybook",
+    "storybook:vdom": "node tooling/run-mode.mjs vdom storybook",
+    "build-storybook:vapor": "node tooling/run-mode.mjs vapor build-storybook",
+    "build-storybook:vdom": "node tooling/run-mode.mjs vdom build-storybook",
+    "test:package": "pnpm build && pnpm exec vue-tsc -p tsconfig.package.json --noEmit && vitest run -c vitest.package.config.ts"
   },
   "keywords": [],
   "author": "",
@@ -46,18 +60,48 @@
     "vitest": "^5.1.0",
     "vitest-browser-vue": "^3.1.0",
     "vue-component-meta": "^3.3.14",
-    "vue-tsc": "^3.3.14"
+    "vue-tsc": "^3.3.14",
+    "vue": "3.6.0-rc.14",
+    "unocss": "^66.12.0"
   },
   "dependencies": {
     "@vueuse/core": "^15.0.0",
     "@vueuse/head": "^2.0.0",
     "inferred-types": "^1.5.11",
-    "papaparse": "^5.7.1",
-    "unocss": "^66.12.0",
-    "vue": "3.6.0-rc.14"
+    "papaparse": "^5.7.1"
   },
   "type": "module",
   "engines": {
     "node": "^22.18.0 || >=24.0.0"
+  },
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    "./vapor": {
+      "types": "./dist/vapor/index.d.ts",
+      "import": "./dist/vapor/index.js"
+    },
+    "./vdom": {
+      "types": "./dist/vdom/index.d.ts",
+      "import": "./dist/vdom/index.js"
+    },
+    "./preset": {
+      "types": "./dist/preset/index.d.ts",
+      "import": "./dist/preset/index.js"
+    },
+    "./styles.css": "./dist/vapor/styles.css"
+  },
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "peerDependencies": {
+    "vue": "3.6.0-rc.14",
+    "unocss": "^66.12.0"
+  },
+  "peerDependenciesMeta": {
+    "unocss": {
+      "optional": true
+    }
   }
 }

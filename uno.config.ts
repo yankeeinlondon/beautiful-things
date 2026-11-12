@@ -1,5 +1,5 @@
 import { defineConfig, presetWind4, presetAttributify, presetIcons } from 'unocss'
-import { presetBeautifulThings } from './src/preset.ts'
+import { presetBeautifulThings } from './src/preset/index.ts'
 
 export default defineConfig({
   presets: [

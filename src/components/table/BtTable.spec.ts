@@ -5,8 +5,17 @@
  * and props reactivity using fixtures from tests/fixtures/table-data.ts
  */
 
-import { describe, it, expect, vi } from 'vitest'
-import { mount } from '@vue/test-utils'
+import TableLoadingHost from '../../../tests/fixtures/rendering/TableLoadingHost.vue'
+import TableEmptyErrorHost from '../../../tests/fixtures/rendering/TableEmptyErrorHost.vue'
+import TableScopedErrorHost from '../../../tests/fixtures/rendering/TableScopedErrorHost.vue'
+import TableTitleHost from '../../../tests/fixtures/rendering/TableTitleHost.vue'
+import TableFooterHost from '../../../tests/fixtures/rendering/TableFooterHost.vue'
+import TableHeaderCellHost from '../../../tests/fixtures/rendering/TableHeaderCellHost.vue'
+import TableCellHost from '../../../tests/fixtures/rendering/TableCellHost.vue'
+import TableCellPayloadHost from '../../../tests/fixtures/rendering/TableCellPayloadHost.vue'
+
+import { describe, it, expect } from 'vitest'
+import { mount } from '../../../tests/support/mount'
 import BtTable from './BtTable.vue'
 import {
   USERS,
@@ -316,9 +325,7 @@ describe('BtTable', () => {
     it('should use custom loading slot', () => {
       const wrapper = mount(BtTable, {
         props: { data: USERS, isLoading: true },
-        slots: {
-          loading: '<div class="custom-loading">Please wait...</div>',
-        },
+        host: TableLoadingHost,
       })
 
       expect(wrapper.find('.custom-loading').exists()).toBe(true)
@@ -355,9 +362,7 @@ describe('BtTable', () => {
       // Empty array triggers parse error
       const wrapper = mount(BtTable, {
         props: { data: EMPTY_ARRAY },
-        slots: {
-          error: '<div class="custom-error">No records found</div>',
-        },
+        host: TableEmptyErrorHost,
       })
 
       expect(wrapper.find('.custom-error').exists()).toBe(true)
@@ -393,6 +398,7 @@ describe('BtTable', () => {
 
     it('should emit error event on parse failure', () => {
       const wrapper = mount(BtTable, {
+        events: ['error'],
         props: { data: MALFORMED_JSON },
       })
 
@@ -404,11 +410,7 @@ describe('BtTable', () => {
     it('should use custom error slot with error details', () => {
       const wrapper = mount(BtTable, {
         props: { data: MALFORMED_JSON },
-        slots: {
-          error: `<template #error="{ error }">
-            <div class="custom-error">{{ error.code }}: {{ error.message }}</div>
-          </template>`,
-        },
+        host: TableScopedErrorHost,
       })
 
       expect(wrapper.find('.custom-error').exists()).toBe(true)
@@ -428,9 +430,7 @@ describe('BtTable', () => {
     it('should use custom title slot', () => {
       const wrapper = mount(BtTable, {
         props: { data: USERS },
-        slots: {
-          title: '<h2 class="custom-title">My Custom Title</h2>',
-        },
+        host: TableTitleHost,
       })
 
       expect(wrapper.find('.custom-title').exists()).toBe(true)
@@ -449,9 +449,7 @@ describe('BtTable', () => {
     it('should use custom footer slot', () => {
       const wrapper = mount(BtTable, {
         props: { data: USERS },
-        slots: {
-          footer: '<div class="custom-footer">Custom Footer Content</div>',
-        },
+        host: TableFooterHost,
       })
 
       expect(wrapper.find('.custom-footer').exists()).toBe(true)
@@ -463,11 +461,7 @@ describe('BtTable', () => {
     it('should use custom header-cell slot', () => {
       const wrapper = mount(BtTable, {
         props: { data: USERS },
-        slots: {
-          'header-cell': `<template #header-cell="{ column }">
-            <strong class="custom-header">{{ column.key }}</strong>
-          </template>`,
-        },
+        host: TableHeaderCellHost,
       })
 
       const customHeaders = wrapper.findAll('.custom-header')
@@ -480,11 +474,7 @@ describe('BtTable', () => {
     it('should use custom cell slot', () => {
       const wrapper = mount(BtTable, {
         props: { data: USERS },
-        slots: {
-          cell: `<template #cell="{ value }">
-            <span class="custom-cell">{{ value }}</span>
-          </template>`,
-        },
+        host: TableCellHost,
       })
 
       const customCells = wrapper.findAll('.custom-cell')
@@ -492,24 +482,10 @@ describe('BtTable', () => {
     })
 
     it('should provide correct cell slot props', () => {
-      const cellSlotFn = vi.fn()
-
-      mount(BtTable, {
-        props: { data: SINGLE_ROW },
-        slots: {
-          cell: cellSlotFn,
-        },
-      })
-
-      // Should be called for each cell in single row
-      expect(cellSlotFn).toHaveBeenCalled()
-
-      const firstCall = cellSlotFn.mock.calls[0][0]
-      expect(firstCall).toHaveProperty('value')
-      expect(firstCall).toHaveProperty('row')
-      expect(firstCall).toHaveProperty('column')
-      expect(firstCall).toHaveProperty('rowIndex')
-      expect(firstCall).toHaveProperty('colIndex')
+      const wrapper = mount(BtTable, { props: { data: SINGLE_ROW }, host: TableCellPayloadHost })
+      const payload = JSON.parse(wrapper.find('.slot-payload').text())
+      expect(payload).toMatchObject({ value: SINGLE_ROW[0].id, row: SINGLE_ROW[0], rowIndex: 0, colIndex: 0 })
+      expect(payload.column.key).toBe('id')
     })
   })
 
