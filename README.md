@@ -1,78 +1,47 @@
 # Beautiful Things
 
-> A small [VueJS](https://vuejs.org/) component library which leverages the emerging **Vapor** mode to be as highly performant as possible.
+A Vue component library authored in Vapor mode and exported as both native Vapor and traditional VDOM components. Components, stories, behavior tests, and the UnoCSS preset share one source tree.
+
+See **[Vapor mode optionality](docs/vapor-mode-optionality.md)** for the architecture, examples, build pipeline, testing strategy, and contributor workflow.
 
 ## Development
 
-Requires Node.js 22.18+ (22.x) or 24+, and pnpm 10.26.2. Vue is pinned to `3.6.0-rc.14` for Vapor support; Vue 3.6 is still a release candidate.
+Requires Node.js 22.18+ (22.x) or 24+, and pnpm 10.26.2. Both exports currently target the pinned Vue `3.6.0-rc.14` prerelease.
 
 ```sh
 pnpm install
 pnpm exec playwright install chromium
-pnpm storybook
+pnpm storybook           # Vapor components, port 6006
+pnpm storybook:vdom      # VDOM components, port 6007
 ```
 
-Checks: `pnpm test:source`, `pnpm test`, `pnpm test:browser`, `pnpm test:story`, and `pnpm build-storybook`.
+Both Storybooks use the same stories. Storybook's VDOM host uses Vue interop when displaying Vapor components; the native component tests exercise both renderers without interop.
 
-`BtButton` compiles to Vapor. The table and pagination currently use VDOM and require `vaporInteropPlugin` when used in a Vapor app. See [Storybook and Vapor setup](docs/storybook-with-vapor.md).
+## Checks and builds
 
-## Design Philosophy
-
-- **Vapor First:** Optimized for Vue 3.6+ Vapor mode, bypassing the Virtual DOM for maximum performance.
-- **Type Safety:** 100% TypeScript with first-class support for IDE autocomplete.
-- **Semantic Styling:** Built with UnoCSS using **Shortcuts** and **Semantic Aliases**. This ensures that the library's internal design system is decoupled from raw utility classes.
-- **Theming via CSS Variables:** Components use CSS variables (prefixed with `bt-`) allowing users to theme the entire library without recompilation.
-- **Encapsulated Utilities:** All library styles are namespaced to prevent conflicts with your application's global styles.
-
-## How to Use
-
-### 1. Install
-
-```bash
-pnpm add beautiful-things
+```sh
+pnpm test:source         # Source type checking; no build required
+pnpm test                # Shared unit tests + both native component modes
+pnpm test:browser        # Interop and browser smoke tests
+pnpm test:story          # Stories and interactions in both modes
+pnpm test:package        # Build, consumer type checks, built-package browser tests
+pnpm build-storybook     # Both static Storybooks
+pnpm build               # Both package variants, preset, and declarations
 ```
 
-### 2. Configure UnoCSS
+Use `pnpm test:vapor` or `pnpm test:vdom` for focused component runs. Use `pnpm test:story:vapor` or `pnpm test:story:vdom` for focused story runs.
 
-To use the library's styles, you must add the `beautiful-things` preset to your `uno.config.ts` and ensure the library's files are scanned.
+## Package entry points
 
-```typescript
-import { defineConfig, presetUno } from 'unocss'
+```ts
+import { BtButton, BtTable, BtTablePagination } from 'beautiful-things/vapor'
+// Or select the traditional renderer:
+// import { BtButton, BtTable, BtTablePagination } from 'beautiful-things/vdom'
+
 import { presetBeautifulThings } from 'beautiful-things/preset'
-
-export default defineConfig({
-  presets: [
-    presetUno(),
-    presetBeautifulThings(),
-  ],
-  content: {
-    pipeline: {
-      include: [
-        /\.(vue|svelte|[jt]sx|mdx?|html)($|\?)/,
-        /.*\/beautiful-things\/.*\.js/,
-      ],
-    },
-  },
-})
+import 'beautiful-things/styles.css' // Existing scoped table/pagination fallback styles
 ```
 
-### 3. Usage
+The bare `beautiful-things` import is intentionally unassigned. Vue is a peer dependency. The UnoCSS preset and theme variables are shared between modes; configure presetWind4 and library scanning as described in the [styling example](docs/vapor-mode-optionality.md#styling).
 
-Import components as usual. Since the library is built for Vapor mode, ensure your project supports it.
-
-```vue
-<script setup lang="ts">
-import { BtTable } from 'beautiful-things'
-
-const data = [
-  { id: 1, name: 'Gemini' },
-  { id: 2, name: 'Vapor' }
-]
-</script>
-
-<template>
-  <BtTable :data="data" />
-</template>
-``` 
-
-
+The library aims for explicit, typed component contracts, semantic `bt-` classes, and shared behavior across rendering modes. Vue 3.5 compatibility, SSR/hydration coverage, and automated screenshot baselines are separate future work.

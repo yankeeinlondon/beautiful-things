@@ -6,6 +6,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 **Beautiful Things** is a VueJS component library optimized for Vue 3.6+ **Vapor Mode**, prioritizing performance by bypassing the Virtual DOM.
 
+See [Vapor mode optionality](docs/vapor-mode-optionality.md) for the dual-export architecture. Author one Vapor SFC per component; the shared tooling generates the VDOM variant. `pnpm test` exercises both native modes, and `pnpm storybook:vdom` selects the alternate workshop.
+
 ## Technology Stack
 
 - **Framework:** VueJS (Vapor Mode)

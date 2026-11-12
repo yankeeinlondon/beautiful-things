@@ -172,6 +172,6 @@ The existing `vite.config.ts` imports `scripts/register-sfc-ts.cjs` before initi
 
 Read [VueUse](vueuse.md), [Pinia](pinia.md), [routing](routing.md), [I18n](i18n.md), or [build transforms](unplugin.md) for the package being integrated. Shared reactivity does not guarantee instance-, directive-, or VNode-based APIs work in Vapor.
 
-For public components test initial props, reactive prop replacement, emitted payloads, named/scoped slot updates, `v-model`, keyed list reorder/removal, conditional DOM refs, and scope cleanup. Also test a VDOM host with interop if supported. Real-browser tests should assert DOM and user actions rather than VDOM-only `wrapper.vm` internals. This repository already has pure-Vapor and mixed-app cases in `tests/vapor-mode/SimpleVaporComponent.browser.spec.ts`.
+For public components test initial props, reactive prop replacement, emitted payloads, named/scoped slot updates, `v-model`, keyed list reorder/removal, conditional DOM refs, and scope cleanup. Also test a VDOM host with interop if supported. Real-browser tests should assert DOM and user actions rather than VDOM-only `wrapper.vm` internals. This repository already has pure-Vapor and mixed-app cases in `tests/interop/SimpleVaporComponent.browser.spec.ts`.
 
 For SSR, test matching server/client state and intentional mismatch recovery, not just server HTML generation. Check production bundles separately: introducing RouterView or another VDOM dependency can eliminate the pure-Vapor size advantage even if every authored page uses a Vapor marker.
