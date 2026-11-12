@@ -1,8 +1,8 @@
 ---
 name: vue
 description: Expert knowledge for building modern Vue.js applications with Composition API, script setup syntax, TypeScript, Vapor Mode, composables, unplugin ecosystem (auto-import, vue-components, icons, vue-router), and Headless UI for accessible unstyled components
-last_updated: 2025-12-22T12:00:00Z
-hash: 1998ae273d8af416
+last_updated: 2026-09-23T00:00:00Z
+hash: 5e5021e1837dc3a7
 ---
 
 # Vue.js Development
@@ -18,7 +18,7 @@ Modern Vue.js development with Composition API, TypeScript, and the latest tooli
 - **Leverage composables for reusable logic** - Extract reactive patterns into `use*` functions instead of mixins
 - **Enable unplugin auto-imports** - Eliminate boilerplate imports for Vue APIs and components
 - **Use Headless UI for accessible components** - Get keyboard navigation, ARIA attributes, and focus management without opinionated styles
-- **Consider Vapor Mode for performance-critical components** - Bypass Virtual DOM for fine-grained updates (experimental)
+- **Prefer Vapor Mode for new components when targeting Vue 3.6 RC** - Use fine-grained DOM updates in new work; keep existing or stable-version components on VDOM unless a measured migration makes sense
 - **Always provide slot type definitions** - Use `defineSlots<T>()` for type-safe scoped slots (Vue 3.3+)
 - **Emit events with typed payloads** - Define event signatures using `defineEmits<T>()`
 
@@ -87,7 +87,7 @@ const slots = defineSlots<{
 
 ### Performance & Optimization
 
-- [Vapor Mode](./vapor-mode.md) - Experimental compiler-first rendering without Virtual DOM
+- [Vapor Mode](./vapor-mode.md) - Vue 3.6 RC setup, limitations, interop, and migration guidance
 
 ### Build Tools & Developer Experience
 

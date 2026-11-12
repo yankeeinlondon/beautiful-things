@@ -1,182 +1,155 @@
-# Vue Vapor Mode
+# Vue Vapor Mode (Vue 3.6+)
 
-**Vapor Mode** is Vue's experimental compiler-first rendering strategy that eliminates the Virtual DOM for dramatically improved performance and reduced bundle size. Inspired by Solid.js, it compiles templates into fine-grained DOM updates.
+Vapor Mode compiles a Vue SFC template to direct DOM creation and fine-grained reactive effects instead of a Virtual DOM tree and diff. It is opt-in per component, so Vapor and VDOM components can coexist through Vue's interop support.
 
-## Status (Late 2025)
+## Status and policy
 
-- **Version:** Vue 3.6 (alpha/experimental)
-- **Production Ready:** No - experimental preview only
-- **Recommended For:** Performance-critical components, experimentation
-- **Compatibility:** Composition API only, no Options API support
+- **Current baseline (2026-09-23):** Vue `3.6.0-rc.9`, released September 18, 2026. Vue 3.5.x remains the latest stable release; use the 3.6 release candidate only when the project accepts prerelease dependencies.
+- **New work:** Prefer `<script setup vapor>` for new components and `createVaporApp()` for a wholly Vapor app when the project deliberately targets Vue 3.6 RC.
+- **Existing apps:** Vapor is an opt-in rendering mode, not an automatic migration. Upgrade and measure first; introduce Vapor in a self-contained, performance-sensitive route or widget where the interop boundary is clear.
+- **Stability:** The feature set is broad and the RC changelog shows ongoing fixes, particularly around SSR/hydration and interop. Pin and regularly update to the newest RC, and re-check the official changelog before upgrades. Revisit this guidance when Vue 3.6 becomes stable.
 
-## How Vapor Mode Works
+Vue 3.6 also rewrites `@vue/reactivity` around alien-signals. That reactivity improvement applies to both rendering modes; benchmark the 3.6 upgrade on its own before attributing gains to Vapor.
 
-Traditional Vue uses a Virtual DOM (VDOM):
+## How Vapor differs from VDOM
 
-1. Component renders → Creates VNode tree
-2. Vue diffs new tree vs old tree
-3. Applies patches to real DOM
-
-Vapor Mode skips steps 1-2:
-
-1. Template compiles to direct DOM manipulation
-2. Reactive changes trigger targeted updates
-3. No virtual tree, no diffing, no patching
-
-## Performance Comparison
-
-| Metric | Traditional VDOM | Vapor Mode |
+| | VDOM mode (default) | Vapor mode |
 | --- | --- | --- |
-| **Rendering Speed** | Fast (optimized) | ~50% faster (direct DOM) |
-| **Memory Usage** | Higher (VNode trees) | Extremely low (no virtual objects) |
-| **Bundle Size** | ~15-20kb VDOM runtime | Minimal (can drop VDOM entirely) |
-| **Update Granularity** | Component-level | Property-level (fine-grained) |
+| Template output | Render function producing VNodes | Direct DOM creation plus effects for dynamic bindings |
+| Updates | Re-render and patch changed VDOM | Dirty bindings update the DOM directly |
+| Structural units | VNodes | Blocks for structures such as branches, loops, and fragments |
+| Component instance | Public instance proxy is available | No public instance proxy; `getCurrentInstance()` returns `null` |
+| Runtime | VDOM runtime | Vapor runtime; a pure Vapor build can tree-shake the VDOM runtime |
 
-## Enabling Vapor Mode
+The reactivity APIs (`ref`, `computed`, `watch`, and composables) are shared. Templates remain ordinary Vue templates. Since Vapor has no VNode tree to diff or inspect, `v-memo` and code that walks slot VNodes do not apply.
 
-### Component-Level (Progressive Adoption)
+## Opt in
 
-Add the `vapor` attribute to `<script setup>`:
+Vapor components use Composition API with `<script setup>` or a template-only SFC. Options API components are not supported.
 
 ```vue
-<script setup vapor>
-import { ref } from 'vue/vapor' // Note: vapor-specific import
+<script setup vapor lang="ts">
+import { ref } from 'vue'
 
 const count = ref(0)
-const increment = () => count.value++
 </script>
 
 <template>
-  <button @click="increment">Count: {{ count }}</button>
+  <button @click="count++">Count: {{ count }}</button>
 </template>
 ```
 
-### App-Level (Full Vapor)
+`<script vapor>` is shorthand for `<script setup vapor>`. A template-only component can instead opt in with `<template vapor>`.
 
-Use the `createVaporApp` entry point to eliminate VDOM runtime:
+### Mounting an app
 
-```typescript
+For an app whose components are all Vapor, use the Vapor entry point:
+
+```ts
 import { createVaporApp } from 'vue'
 import App from './App.vue'
 
-// This app uses ZERO Virtual DOM
 createVaporApp(App).mount('#app')
 ```
 
-### Vite Configuration
+`createVaporSSRApp` is the SSR counterpart. In a mixed app, register the interop plugin on the normal app:
 
-Enable Vapor compilation in your build tool:
+```ts
+import { createApp, vaporInteropPlugin } from 'vue'
+import App from './App.vue'
 
-```typescript
-// vite.config.ts
-import { defineConfig } from 'vite'
-import vue from '@vitejs/plugin-vue'
-
-export default defineConfig({
-  plugins: [
-    vue({
-      template: {
-        compilerOptions: {
-          // Experimental vapor mode flags
-          // Configuration evolving in alpha releases
-        }
-      }
-    })
-  ]
-})
+createApp(App).use(vaporInteropPlugin).mount('#app')
 ```
 
-## Known Limitations
+Render-function and JSX components remain VDOM components. They can participate through interop. Interop brings both runtimes into a mixed app, so the VDOM bundle-size reduction applies to a pure Vapor app, not a mixed one. Prefer distinct rendering regions and avoid deep mixed nesting, especially where slots or refs cross the boundary.
 
-### Not Supported
+Vue 3.6 exports additional Vapor APIs from `vue`, including `defineVaporComponent`, `defineVaporAsyncComponent`, `VaporTeleport`, `VaporKeepAlive`, `defineVaporCustomElement`, `defineVaporSSRCustomElement`, and the `VaporDirective` type. Confirm the current public API in the Vue docs before building library abstractions around these APIs.
 
-- **Options API** - Vapor Mode requires Composition API / `<script setup>`
-- **`getCurrentInstance()`** - Returns `null`, breaking libraries like `vue-i18n`
-- **`<Transition>`** - Still being ported to Vapor runtime
-- **`<KeepAlive>`** - Not yet available in Vapor
-- **`<Suspense>`** - Not yet available in Vapor
-- **Custom Directives** - Different API in Vapor for direct DOM access
+## Toolchain
 
-### Partial Support
+| Package | Guidance as of 2026-09-23 |
+| --- | --- |
+| `vue` | Pin `3.6.0-rc.9` when adopting the RC; update to the latest RC regularly. |
+| `@vitejs/plugin-vue` | Use `6.0.8` or later for current Vapor support; `6.0.9` is the latest release seen in the plugin changelog. |
+| `vite` | Use a Vite version allowed by the installed plugin-vue version's peer dependencies. |
+| `vue-tsc` / language tools | Use a release with Vapor SFC and directive support; check current Vue language-tools release notes. |
 
-- **Third-Party Libraries** - Many libraries rely on VDOM internals and won't work
-- **VDOM Interop** - Mixing Vapor + VDOM components requires `vaporInteropPlugin`, which keeps the VDOM runtime (negating bundle size benefits)
+The Vite Vue plugin forwards the SFC Vapor marker to the Vue compiler. If a dependency prebundles or re-exports `vue`, ensure `createVaporApp` and `vaporInteropPlugin` are exposed when the application needs them.
 
-## When to Use Vapor Mode
+## Unsupported features and migration checks
 
-### Good Use Cases
+| Limitation | Impact / response |
+| --- | --- |
+| Options API | Convert the component to Composition API before opting in. |
+| `app.config.globalProperties` | Vapor components cannot access globals such as `$http` or `$filters`; use explicit imports or typed `provide` / `inject`. |
+| `getCurrentInstance()` | Returns `null`; audit application code and dependencies that rely on the internal instance. |
+| `@vue:xxx` element lifecycle listeners | These VDOM-specific listeners are not available on Vapor DOM elements. |
+| `v-memo` | Not supported; fine-grained effects make manual VNode memoization inapplicable. |
+| Component template refs | A Vapor child ref does not provide the VDOM public instance fields (`$el`, `$props`, `$attrs`, `$slots`, `$refs`). Expose the needed API explicitly with `defineExpose()`. |
+| VNode-based libraries / render functions | Keep components that depend on VNodes on the VDOM side or place them behind an interop boundary. |
 
-- **High-frequency updates** - Real-time dashboards, charts, animations
-- **Large lists** - Thousands of items with frequent changes
-- **Performance-critical components** - Game UIs, data grids, visualizations
-- **Experimentation** - Learning about compiler-first architectures
+Before converting a region, inventory Options API components, global properties, `getCurrentInstance()`, `v-memo`, child instance access, custom directives, and any code that inspects slot VNodes.
 
-### Not Recommended For
+## Vapor-specific gotchas
 
-- **Production enterprise apps** - Too experimental, limited library support
-- **Heavy third-party dependencies** - Many won't work without VDOM
-- **Complex routing/state** - Libraries like Pinia work, but router features may have gaps
+### Event listeners and delegation
 
-## Migration Strategy
-
-If you're considering Vapor Mode:
-
-1. **Start small** - Convert isolated, performance-critical components
-2. **Measure impact** - Use Chrome DevTools Performance tab to verify gains
-3. **Check dependencies** - Ensure critical libraries don't rely on VDOM
-4. **Keep VDOM fallback** - Don't go full-Vapor until stable release
-
-## Code Example: Vapor vs Traditional
-
-### Traditional Component
+Since rc.2, event listeners attach directly to elements by default, matching native and VDOM behavior. The Vapor-only `.delegate` modifier opts a static native-element event into document-level delegation:
 
 ```vue
-<script setup lang="ts">
-import { ref } from 'vue'
-
-const items = ref(Array.from({ length: 10000 }, (_, i) => i))
-const filter = ref('')
-</script>
-
-<template>
-  <!-- Virtual DOM renders full tree, diffs on every filter change -->
-  <div v-for="item in items" :key="item">{{ item }}</div>
-</template>
+<button @click.delegate="onClick" />
 ```
 
-### Vapor Component
+Use delegation only deliberately, such as for high-frequency events across a large list. An ancestor calling `stopPropagation()` prevents a delegated event from reaching `document`. The older `compilerOptions.eventDelegation` option was removed in rc.2.
 
-```vue
-<script setup vapor>
-import { ref } from 'vue/vapor'
+### Slots execute rendering logic
 
-const items = ref(Array.from({ length: 10000 }, (_, i) => i))
-const filter = ref('')
-</script>
+Calling `slots.default()` to check whether content exists or inspect its children is not a side-effect-free peek. It runs slot rendering, creates blocks and effects, and can claim SSR DOM during hydration. Calling it more than once or only to test it can duplicate work or disrupt hydration.
 
-<template>
-  <!-- Compiles to direct DOM updates, no VDOM diffing -->
-  <div v-for="item in items" :key="item">{{ item }}</div>
-</template>
+Render slots in the template and base fallback behavior on explicit reactive state or real data. Code that walks `slots.default()` VNode children has no mechanical Vapor equivalent; redesign around data-driven `v-for` or an explicit item slot.
+
+### Custom directives have a different interface
+
+Vapor directives are functions. The value and argument are reactive getters; object-form VDOM directives (`mounted` / `updated`) are not supported in Vapor templates.
+
+```ts
+import { watchEffect, type VaporDirective } from 'vue'
+
+const textDirective: VaporDirective = (el, value) => {
+  if (!value || !(el instanceof Element)) return
+
+  watchEffect(() => {
+    el.textContent = String(value())
+  })
+}
 ```
 
-The Vapor version bypasses VDOM entirely, resulting in:
+Effects created within the directive are cleaned up with the component scope; a directive may also return a cleanup function. Audit every directive used in the region, including third-party directives, and provide a Vapor-shaped implementation where needed. Directives on slot outlet roots are warned about rather than applied, and lifecycle hooks called inside a custom directive warn.
 
-- **~50% faster initial render** for large lists
-- **~60% less memory** (no VNode tree storage)
-- **Instant updates** to individual items (no tree traversal)
+### SSR, hydration, and interop
 
-## Future Outlook
+SSR and hydration have received many fixes across the RCs and remain an area to exercise carefully. Test SSR pages, async setup, forms, lists, transitions, and KeepAlive behavior after upgrades. Investigate hydration mismatch warnings instead of treating them as harmless noise.
 
-Vapor Mode is expected to:
+Interop covers common props, events, and slots, but not every library edge case. Keep the boundary at a route, page, or self-contained widget when possible; minimize slot crossings and avoid refs from Vapor code into VDOM children. If a VDOM component library misbehaves inside Vapor, keep that subtree on the VDOM side.
 
-- **Stabilize in Vue 3.7+** (timeline TBD)
-- **Become the default** for new Vue projects (with VDOM opt-in)
-- **Achieve full feature parity** with current Vue capabilities
-- **Gain library support** as ecosystem adapts
+Switching a component between Vapor and VDOM causes a full module reload in supported plugin-vue versions; expect this during development.
 
-## Related
+## Adoption checklist
 
-- [SKILL.md](./SKILL.md) - Vue.js core concepts
-- [Composables](./composables.md) - Work seamlessly in Vapor components
-- [Solid.js](https://www.solidjs.com/) - Inspiration for Vapor's architecture
+1. Profile the page or widget and establish a rendering bottleneck. Measure the Vue 3.6 reactivity upgrade separately.
+2. Inventory unsupported APIs, dependencies, directives, and VNode/slot introspection in the candidate region.
+3. Draw a boundary around a route or self-contained widget and identify the props, events, slots, injections, and refs that cross it.
+4. Install a compatible Vue 3.6 RC and plugin-vue toolchain; enable interop for a mixed app.
+5. Convert the region, exercise behavior including SSR where applicable, and re-measure. Keep Vapor where the measured benefit justifies maintaining the mixed-rendering boundary.
+
+Defer adoption when profiling shows no rendering bottleneck, the 3.6 reactivity upgrade meets the target, the region relies heavily on unsupported APIs, the boundary is unclear, or the project cannot use prerelease dependencies.
+
+## References
+
+- [Vue core releases](https://github.com/vuejs/core/releases) — current version and release status.
+- [Vue core changelog, minor branch](https://github.com/vuejs/core/blob/minor/CHANGELOG.md) — RC-specific compiler, runtime, SSR, and interop fixes.
+- [Vue core Vapor runtime README](https://github.com/vuejs/core/blob/minor/packages/runtime-vapor/README.md) — Vapor usage and runtime details.
+- [Vite plugin-vue changelog](https://github.com/vitejs/vite-plugin-vue/blob/main/packages/plugin-vue/CHANGELOG.md) — supported plugin versions and Vapor-related changes.
+- [Vapor Mode migration guide](https://epicmax.co/blog/vue-vapor-mode-migration) — decision framework for existing apps; check its RC-specific advice against current Vue releases.
+- [poveste.dev adoption survey](https://github.com/poveste-dev/poveste/issues/619) — real-world component migration experience.
+- [Alien Signals](https://github.com/stackblitz/alien-signals) — reactivity implementation used by Vue 3.6.
