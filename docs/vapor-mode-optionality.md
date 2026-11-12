@@ -4,6 +4,13 @@ Beautiful Things is authored **Vapor first** and distributed in two rendering mo
 
 The rendering mode is a **compile-time choice**. Consumers choose it through a package entry point; contributors choose it through the development and test commands. Changing a runtime flag cannot turn an already compiled VDOM component into a Vapor component.
 
+| If you are… | You choose the mode with… | Start at |
+| --- | --- | --- |
+| Consuming the package | The import path: `beautiful-things/vapor` or `beautiful-things/vdom` | [Using the package](#using-the-package) |
+| Developing a component | `pnpm storybook` (Vapor) or `pnpm storybook:vdom` | [Storybook in both modes](#storybook-in-both-modes) |
+| Testing a component | Nothing: `pnpm test` runs every component spec in both modes | [Vitest in both modes](#vitest-in-both-modes) |
+| Adding a component | Nothing: author one Vapor SFC | [Adding a component](#adding-a-component) |
+
 ## Contents
 
 - [Goals and compatibility](#goals-and-compatibility)
@@ -27,9 +34,11 @@ The organization serves four goals:
 3. Exercise both native renderers in component tests, with mixed-renderer behavior tested separately.
 4. Produce explicit package exports without duplicating hand-maintained source trees.
 
-Both exports currently target the repository's pinned **Vue `3.6.0-rc.14`**. The VDOM export does not currently promise Vue 3.5 compatibility. Supporting an older runtime would require its own compiler/runtime compatibility checks and test matrix.
+Both exports currently target the repository's pinned **Vue `3.6.0-rc.14`**. The peer dependency is that exact version, not a range, so a consumer on any other Vue release (including a later release candidate) gets a peer warning. Vapor's compiled output and runtime helpers can change between release candidates, which is why the pin is exact; widen it once Vue 3.6 is stable. The VDOM export does not currently promise Vue 3.5 compatibility. Supporting an older runtime would require its own compiler/runtime compatibility checks and test matrix.
 
-The package is ESM. Vue is externalized from the library builds and declared as a peer dependency. Applications supply their Vue runtime. UnoCSS is an optional peer: it is required when using the preset, but importing components alone does not import UnoCSS.
+The package is ESM only. The library builds externalize `vue` (a peer dependency, supplied by the application) and `papaparse` (a regular dependency, used by the table's CSV/TSV parsing). UnoCSS is an optional peer: it is required when using the preset, but importing components alone does not import UnoCSS.
+
+Building and testing require Node `^22.18.0 || >=24.0.0` (the `engines` field). The configuration files import TypeScript modules by their `.ts` extension, and declaration generation runs through Node's type stripping.
 
 There is deliberately no bare `beautiful-things` export yet. Use `/vapor` or `/vdom`; this keeps the choice visible while the library is young.
 
@@ -58,7 +67,10 @@ tooling/
   vitest-projects.ts               # Native component project factory
   library-build.ts                 # Vite library build configuration
   declarations.ts                  # Declaration generation for both targets
-  run-mode.mjs                     # Cross-platform Storybook command launcher
+  run-mode.mjs                     # Cross-platform launcher for Storybook and story tests
+
+scripts/
+  register-sfc-ts.cjs              # TypeScript API bridge for the SFC compiler
 
 .storybook/
   main.ts                          # Shared stories, addons, and Vite integration
@@ -73,7 +85,9 @@ tests/
     table-data.ts
   interop/                         # Explicit mixed-mode fixtures and browser tests
   package/                         # Tests and type checks using built exports
+  storybook.setup.ts               # Applies the Storybook preview to story tests
 
+vite.config.ts                     # Development config; Storybook inherits it
 vitest.config.ts                   # Unit + both native component projects
 vitest.storybook.config.ts         # Stories for the selected mode
 vitest.browser.config.ts           # Interop/browser smoke tests
@@ -95,10 +109,29 @@ Keep files organized by feature. Do not introduce parallel `src/vapor/components
 
 `tooling/rendering-mode.ts` is the shared policy used by Vite, library builds, and Vitest component projects. It exports:
 
-- `renderingMode()`: reads and validates `BT_RENDER_MODE`, defaulting to `vapor`.
+- `renderingMode()`: validates a mode name, rejecting anything other than `vapor` or `vdom`. Without an argument it reads `BT_RENDER_MODE`, defaulting to `vapor`.
 - `sourceForMode()`: preserves Vapor source or removes top-level Vapor markers for VDOM compilation.
 - `renderingModePlugin()`: applies that transformation before the Vue plugin.
 - `modeConfiguration()`: supplies the mode plugin, a mode-specific Vite cache directory, and the `__BT_RENDER_MODE__` compile-time constant.
+
+Each tool passes the mode in its own way:
+
+| Tool | Where the mode comes from |
+| --- | --- |
+| Storybook dev/build, story tests | `BT_RENDER_MODE`, set by `tooling/run-mode.mjs` |
+| Component and package tests | Hard-coded per Vitest project (`componentProject('vapor')`, `componentProject('vdom')`) |
+| Library builds | Vite's `--mode vapor` or `--mode vdom`; `BT_RENDER_MODE` is ignored |
+| Declarations | Both modes, always |
+
+A mistyped mode fails immediately rather than silently falling back to Vapor.
+
+### Why the marker is removed rather than added
+
+Vapor supports a subset of Vue's features, so a component that works in Vapor is expected to work once compiled for VDOM, while the reverse does not hold. Authoring in Vapor and deriving VDOM therefore keeps the stricter target as the source of truth. The alternatives were rejected for these reasons:
+
+- **Two source trees** drift, and double every behavior change.
+- **Unmarked sources forced into Vapor** with the plugin's `features.vapor` option would hide which components are Vapor-safe, and that option cannot turn a marked component back into VDOM.
+- **A runtime switch** cannot exist, because the two compilers emit different code.
 
 Author components explicitly:
 
@@ -114,7 +147,7 @@ defineProps<{ label: string }>()
 
 For the Vapor target, this source passes unchanged to Vue's compiler. For the VDOM target, the transform removes the SFC's `vapor` attribute before compilation. It uses the parsed SFC blocks to locate markers and replaces their characters with spaces to preserve source positions. It preserves quoted attribute values and newlines, and retains setup semantics for Vue's `<script vapor>` shorthand. It does not remove occurrences of the word `vapor` from component logic or ordinary DOM elements. The repository convention remains the explicit `<script setup vapor>` form.
 
-Setting `vue({ features: { vapor: false } })` alone would not suffice: the explicit SFC marker takes precedence over that plugin setting. See the [Vue plugin's mode-selection implementation](https://github.com/vitejs/vite-plugin-vue/blob/main/packages/plugin-vue/src/utils/vapor.ts).
+Setting `vue({ features: { vapor: false } })` alone would not suffice: the plugin checks the SFC's own marker first and consults `features.vapor` only for unmarked files, so the option can force Vapor on but never off. See the [Vue plugin's mode-selection implementation](https://github.com/vitejs/vite-plugin-vue/blob/main/packages/plugin-vue/src/utils/vapor.ts).
 
 The Vite transform is intentionally restricted to:
 
@@ -200,7 +233,24 @@ import App from './App.vue'
 createApp(App).use(vaporInteropPlugin).mount('#app')
 ```
 
-The equivalent `.use(vaporInteropPlugin)` applies to `createVaporApp`. Mixed applications include both rendering runtimes. Selecting `/vapor` does not by itself guarantee that an application's entire dependency graph can omit VDOM. See [Vue's interop guidance](https://github.com/vuejs/core/releases/tag/v3.6.0-rc.1).
+The equivalent `.use(vaporInteropPlugin)` applies to `createVaporApp`.
+
+| Application | Import | Interop plugin |
+| --- | --- | --- |
+| `createVaporApp`, all components Vapor | `/vapor` | Not needed |
+| `createApp` | `/vdom` | Not needed |
+| `createApp` | `/vapor` | Required |
+| `createVaporApp` | `/vdom` | Required |
+| `createVaporApp` with any VDOM dependency, including render-function or JSX components | `/vapor` | Required for that dependency |
+
+Prefer the export that matches the application. Interop is for migration and for dependencies you do not control:
+
+- Mixed applications include both rendering runtimes, which gives back the bundle-size benefit of Vapor.
+- Vue describes interop as not yet covering every edge case, and recommends keeping each rendering mode to distinct regions of an application rather than interleaving them.
+- Selecting `/vapor` does not by itself guarantee that an application's entire dependency graph can omit VDOM.
+- Do not import both exports into one application. They are separate compilations of the same components, so the code ships twice and the two copies share no component identity.
+
+See [Vue's interop guidance](https://github.com/vuejs/core/releases/tag/v3.6.0-rc.1).
 
 ### Styling
 
@@ -226,6 +276,8 @@ export default defineConfig({
 
 Keep the application's UnoCSS Vite integration and `virtual:uno.css` import. Both library builds retain the same semantic classes, `bt-` theme variables, and preset configuration.
 
+The second `include` pattern matches the library's compiled JavaScript by its installed path. No test in this repository installs the package into a separate application, so that scanning step is unverified here. In particular, Vite's development server may pre-bundle the package to a path that no longer contains `/beautiful-things/`; if utility classes are missing in development but present in a production build, check that first.
+
 The existing table and pagination also contain scoped fallback styles. Library mode extracts those into CSS rather than automatically injecting them. To preserve those existing styles in a packaged consumer, import:
 
 ```ts
@@ -249,9 +301,11 @@ Use one set of CSF stories for both compilers:
 
 If a default port is occupied, pass an override, for example `pnpm storybook:vapor --port 6016`.
 
-The launcher sets `BT_RENDER_MODE` for the child process. Separate ports and Vite caches allow both workshops to run simultaneously. Open the same story in each to compare layout, themes, controls, and interactions. The startup banner identifies the selected mode; changing modes means starting the corresponding command.
+The launcher sets `BT_RENDER_MODE` for the child process. Separate ports allow both workshops to run simultaneously. Open the same story in each to compare layout, themes, controls, and interactions. The launcher prints the selected mode before Storybook starts, and every story carries it as `parameters.renderingMode`; changing modes means starting the corresponding command.
 
-For example, a shared story can exercise a native button click:
+Storybook replaces Vite's `cacheDir` with its own directory under `node_modules/.cache/storybook`, so the mode-specific cache from `modeConfiguration()` applies to Vitest, not to the workshops. That cache holds pre-bundled dependencies, which do not differ by mode; library SFCs are compiled on request by the mode's own server.
+
+For example, the `Click` story in `BtButton.stories.ts` exercises a native button click in both workshops:
 
 ```ts
 import type { Meta, StoryObj } from '@storybook/vue3-vite'
@@ -350,39 +404,50 @@ expect(view.emitted('page-change')?.[0]).toEqual([2])
 
 ### Slots and stateful hosts
 
-Create an SFC under `tests/fixtures/rendering` for named/scoped slots, models, or parent state. The fixture is compiled in the same mode as the component.
+Create an SFC under `tests/fixtures/rendering` for named/scoped slots, models, or parent state. The fixture is compiled in the same mode as the component, and `mount` asserts that. A host receives the reactive props as `componentProps` and binds them to the component it wraps. The existing `TableCellHost.vue` is a typical example:
 
 ```vue
-<!-- tests/fixtures/rendering/ExampleTableHost.vue -->
+<!-- tests/fixtures/rendering/TableCellHost.vue -->
 <script setup vapor lang="ts">
-import BtTable from '../../../src/components/table/BtTable.vue'
-defineProps<{ componentProps: Record<string, unknown> }>()
+import Target from '../../../src/components/table/BtTable.vue'
+defineProps<{ componentProps: Record<string, any> }>()
 </script>
 
 <template>
-  <BtTable v-bind="componentProps">
+  <Target v-bind="componentProps">
     <template #cell="{ value }">
-      <strong class="custom-cell">{{ value }}</strong>
+      <span class="custom-cell">{{ value }}</span>
     </template>
-  </BtTable>
+  </Target>
 </template>
 ```
 
 ```ts
+import TableCellHost from '../../../tests/fixtures/rendering/TableCellHost.vue'
+
 const view = mount(BtTable, {
   props: { data: [{ id: 1, name: 'Ada' }] },
-  host: ExampleTableHost,
+  host: TableCellHost,
 })
+// The first cell is the `id` column.
 expect(view.find('.custom-cell').text()).toBe('1')
 await view.setProps({ data: [{ id: 2, name: 'Grace' }] })
 expect(view.find('.custom-cell').text()).toBe('2')
 ```
 
+The fixture must sit under `tests/fixtures/rendering` and keep its `vapor` marker. Elsewhere the transform does not reach it, so it stays Vapor in the VDOM project and the mount fails its mode assertion.
+
 Test slot payloads through rendered DOM. Avoid slot factories that return VNodes in native Vapor tests, and do not invoke a slot just to inspect its output.
 
 ### Interop checks
 
-`pnpm test:browser` runs the separate browser configuration, including `tests/interop`. These fixtures deliberately retain their authored modes. They cover a VDOM parent with a Vapor child and a Vapor parent with a VDOM child, alongside basic browser smoke cases.
+`pnpm test:browser` runs the separate browser configuration, which has no mode transform, so every fixture keeps its authored mode. `tests/interop` covers:
+
+- a Vapor application rendering the three library components next to a VDOM child, with the interop plugin;
+- a VDOM application rendering a Vapor component and passing it a slot from a render function, with the interop plugin;
+- a Vapor component and `BtButton` in a Vapor application without the plugin, as a smoke check.
+
+The library components are only ever Vapor in this suite. A VDOM-compiled library component inside a Vapor application is not tested anywhere.
 
 Interop is a separate promise from native execution. Do not install the interop plugin globally in the native test harness to make a failing dependency pass.
 
@@ -420,6 +485,23 @@ This rebuilds the package, type-checks `tests/package` against the real export m
 
 The ordinary `pnpm test:source` excludes package-consumer fixtures so it works before `dist` exists. Package fixtures are checked separately through `tsconfig.package.json` after a build.
 
+### What each suite proves
+
+No single suite covers every promise. Use this table to decide which command a change needs, and to see what a green run does not tell you.
+
+| Command | Components compiled as | Host application | Interop plugin | Tests source or build | Establishes |
+| --- | --- | --- | --- | --- | --- |
+| `pnpm test:source` | Not compiled | None | None | Source | Types in SFCs, tests, and tooling |
+| `pnpm test:unit` | Not compiled | None (Node) | None | Source | Composables and the marker transform |
+| `pnpm test:vapor` | Vapor | `createVaporApp` | No | Source | Components run natively in Vapor |
+| `pnpm test:vdom` | VDOM | `createApp` | No | Source | The derived VDOM components behave the same |
+| `pnpm test:story:vapor` | Vapor | Storybook's `createApp` | Yes | Source | Stories and interactions; Vapor inside a VDOM host |
+| `pnpm test:story:vdom` | VDOM | Storybook's `createApp` | No | Source | Stories and interactions in VDOM |
+| `pnpm test:browser` | Vapor | Both | Where mixed | Source | Mixed-renderer composition |
+| `pnpm test:package` | Both | Matching native host | No | Build | The export map, declarations, and extracted CSS |
+
+Not covered by any suite: pixels, server rendering, a VDOM library component inside a Vapor application, and installation into a separate application.
+
 ### Recommended verification sequence
 
 ```sh
@@ -452,11 +534,14 @@ Use state examples that reveal real behavior: empty/loading/error states, long t
 
 Shared source works when the public feature is supported by both renderers. Follow these rules:
 
-- Prefer Composition API, explicit imports, template rendering, and data-driven composition.
-- Do not inspect slot VNodes or depend on `getCurrentInstance()` and public instance fields such as `$el`.
+- Use `<script setup>` or a template-only SFC. Vapor does not support the Options API, and a render-function or JSX component is always a VDOM component.
+- Prefer explicit imports, template rendering, and data-driven composition.
+- Do not inspect slot VNodes or depend on `getCurrentInstance()`, which returns `null` in a Vapor component.
+- Do not read `$el`, `$props`, `$attrs`, `$slots`, or `$refs` from a template ref to a component; Vapor does not expose them.
+- Do not use `v-memo`, `@vue:` per-element lifecycle events, or `app.config.globalProperties`. Vapor supports none of them.
 - Expose deliberate imperative APIs with `defineExpose` when necessary.
 - Use stable item identities for stateful lists; test reorder/removal where applicable.
-- Keep renderer-specific custom directives or APIs behind small, explicit internal adapters. Marker removal alone cannot adapt a Vapor directive to the VDOM directive interface.
+- Keep renderer-specific custom directives or APIs behind small, explicit internal adapters. A Vapor directive receives its value as a reactive getter and may return a cleanup function, while a VDOM directive is an object of lifecycle hooks; marker removal alone cannot adapt one to the other.
 - Avoid Vapor-only template features in shared components unless the build has an explicit counterpart and both behaviors are tested.
 - Keep third-party renderer dependencies visible. A VDOM-only dependency inside a Vapor export requires interop and changes the native compatibility promise.
 - Keep styles and public props/events/slot payloads aligned between exports. Do not branch ordinary product behavior on `__BT_RENDER_MODE__`.
@@ -472,7 +557,9 @@ The goal is equivalent observable behavior, not identical compiler output, compo
 | Storybook works but native Vapor fails | Storybook has interop in Vapor mode. Inspect dependencies and slot factories for VDOM assumptions. |
 | Slot tests require VNodes or `wrapper.vm` | Express the composition in an SFC fixture and assert DOM or public listener payloads. |
 | Imported prop types fail compilation | Preserve `register-sfc-ts.cjs` and the `.pnpmfile.cjs` TypeScript API bridge. |
-| One Storybook appears to use stale output | Verify ports and startup mode; stop and restart the intended process. Mode-specific caches live under `node_modules/.vite`. |
+| One Storybook appears to use stale output | Verify ports and startup mode; stop and restart the intended process. Storybook's Vite cache lives under `node_modules/.cache/storybook`; the mode-specific Vitest caches live under `node_modules/.vite`. |
+| A library build produced the wrong mode | Library builds take the mode from `--mode`, not from `BT_RENDER_MODE`. Use `pnpm build:vapor` or `pnpm build:vdom`. |
+| A consumer sees a Vue peer dependency warning | The peer is pinned to the exact release candidate. Install that version, or widen the pin deliberately and rerun the full verification sequence. |
 | Package imports fail before building | Run `pnpm build`; package exports intentionally point to generated artifacts. |
 | Packaged table styles differ from Storybook | Check the UnoCSS preset/scanning and the optional extracted `styles.css` import. Storybook loads SFC styles directly. |
 | Chromium cannot launch in a fresh environment | Install Playwright Chromium and, on Linux, its system dependencies. |
@@ -484,6 +571,10 @@ The current setup implements dual builds, dual Storybook startup/builds, native 
 The following are separate commitments:
 
 - Vue 3.5 compatibility for the VDOM export.
+- Moving off the exact release-candidate pin. Each Vue upgrade is a full rerun of the verification sequence, because Vapor's compiled output is not yet stable across releases; replace the pin with a range once Vue 3.6 is released as stable.
+- A consumer fixture: a separate application that installs the packed tarball, to verify UnoCSS scanning of the compiled JavaScript, the export map as an installed dependency, and the peer ranges. `tests/package` resolves the exports from inside this repository, which does not exercise installation.
+- An interop test for a VDOM-compiled library component inside a Vapor application.
+- Pruning runtime dependencies. `@vueuse/core`, `@vueuse/head`, and `inferred-types` are declared as dependencies but not imported by `src`, so consumers install them without using them.
 - SSR builds and hydration parity tests; the current package build targets client rendering.
 - Automated visual regression baselines and hosted visual review.
 - A live Storybook toolbar that loads both compiled variants.
