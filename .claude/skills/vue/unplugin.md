@@ -1,371 +1,48 @@
-# Unplugin Ecosystem
+# Vue build transforms
 
-The **unplugin** collection provides unified build plugins that work across Vite, Webpack, Rollup, and esbuild. These tools eliminate boilerplate, automate imports, and create a "zero-config" developer experience.
+Verified 2026-11-11. These are optional build-time conveniences, not Vue runtime requirements. This library currently uses explicit imports; preserve that convention unless the task calls for auto-import setup. Explicit and automatic imports can coexist. Unplugins can be used in libraries if the published output contains real resolved imports and declares/externals its runtime dependencies correctly.
 
-## Why Unplugin?
+## unplugin-auto-import and unplugin-vue-components
 
-Traditionally, build tool plugins were framework-specific. Unplugin provides a single API that compiles to framework-specific hooks.
-
-**Key Benefits:**
-
-- **Build-tool agnostic** - Write once, run on Vite, Webpack, Rollup, esbuild
-- **Zero runtime overhead** - All transformations happen at build time
-- **TypeScript integration** - Auto-generates `.d.ts` files for type safety
-- **Tree-shakeable** - Unused imports are eliminated in production
-
-## Essential Unplugin Libraries
-
-### unplugin-auto-import
-
-Automatically import Vue APIs, composables, and library functions without manual `import` statements.
-
-**Installation:**
-
-```bash
-npm install -D unplugin-auto-import
-```
-
-**Configuration (`vite.config.ts`):**
-
-```typescript
-import { defineConfig } from 'vite'
-import AutoImport from 'unplugin-auto-import/vite'
-
-export default defineConfig({
-  plugins: [
-    AutoImport({
-      imports: [
-        'vue',           // ref, computed, watch, etc.
-        'vue-router',    // useRouter, useRoute
-        '@vueuse/core',  // useMouse, useLocalStorage, etc.
-      ],
-      dts: 'src/auto-imports.d.ts', // Generate TypeScript declarations
-      eslintrc: {
-        enabled: true, // Create .eslintrc-auto-import.json
-      },
-    }),
-  ],
-})
-```
-
-**Before:**
-
-```vue
-<script setup lang="ts">
-import { ref, computed, watch } from 'vue'
-import { useRouter } from 'vue-router'
-import { useMouse } from '@vueuse/core'
-
-const count = ref(0)
-const router = useRouter()
-const { x, y } = useMouse()
-</script>
-```
-
-**After:**
-
-```vue
-<script setup lang="ts">
-// Zero imports - everything auto-imported!
-const count = ref(0)
-const router = useRouter()
-const { x, y } = useMouse()
-</script>
-```
-
-### unplugin-vue-components
-
-Automatically register Vue components from your `src/components` directory and UI libraries.
-
-**Installation:**
-
-```bash
-npm install -D unplugin-vue-components
-```
-
-**Configuration:**
-
-```typescript
-import { defineConfig } from 'vite'
-import Components from 'unplugin-vue-components/vite'
-import { ElementPlusResolver } from 'unplugin-vue-components/resolvers'
-
-export default defineConfig({
-  plugins: [
-    Components({
-      // Scan src/components for auto-registration
-      dirs: ['src/components'],
-
-      // Generate type declarations
-      dts: 'src/components.d.ts',
-
-      // Auto-import UI library components
-      resolvers: [
-        ElementPlusResolver(), // Element Plus
-        // AntDesignVueResolver(), // Ant Design Vue
-        // VantResolver(), // Vant
-      ],
-    }),
-  ],
-})
-```
-
-**Usage:**
-
-```vue
-<template>
-  <!-- BaseButton auto-imported from src/components/BaseButton.vue -->
-  <BaseButton />
-
-  <!-- ElButton auto-imported from Element Plus -->
-  <ElButton type="primary">Click</ElButton>
-</template>
-
-<script setup lang="ts">
-// No imports needed!
-</script>
-```
-
-### unplugin-icons
-
-Treat 150,000+ icons from [Iconify](https://icon-sets.iconify.design/) as Vue components with on-demand loading.
-
-**Installation:**
-
-```bash
-npm install -D unplugin-icons
-npm install -D @iconify/json  # Full icon collection
-```
-
-**Configuration:**
-
-```typescript
-import { defineConfig } from 'vite'
-import Icons from 'unplugin-icons/vite'
-import IconsResolver from 'unplugin-icons/resolver'
-import Components from 'unplugin-vue-components/vite'
-
-export default defineConfig({
-  plugins: [
-    Components({
-      resolvers: [
-        IconsResolver({
-          prefix: 'i', // Use <i-collection-name /> syntax
-        }),
-      ],
-    }),
-    Icons({
-      autoInstall: true, // Auto-install icon sets
-    }),
-  ],
-})
-```
-
-**Usage:**
-
-```vue
-<template>
-  <!-- Material Design Icons -->
-  <i-mdi-account />
-  <i-mdi-home />
-
-  <!-- Logos -->
-  <i-logos-vue />
-  <i-logos-typescript-icon />
-
-  <!-- Heroicons -->
-  <i-heroicons-solid-bell />
-</template>
-
-<script setup lang="ts">
-// No imports - icons are auto-registered components!
-</script>
-```
-
-**Icon Collections:**
-
-- `mdi-*` - Material Design Icons (7,000+)
-- `logos-*` - Brand logos (500+)
-- `heroicons-*` - Heroicons (300+)
-- `tabler-*` - Tabler Icons (4,000+)
-
-### unplugin-vue-router
-
-File-based routing with full TypeScript support for route names and parameters.
-
-**Installation:**
-
-```bash
-npm install -D unplugin-vue-router
-```
-
-**Configuration:**
-
-```typescript
-import { defineConfig } from 'vite'
-import VueRouter from 'unplugin-vue-router/vite'
-
-export default defineConfig({
-  plugins: [
-    VueRouter({
-      routesFolder: 'src/pages', // Default: 'src/pages'
-      dts: 'src/typed-router.d.ts',
-    }),
-  ],
-})
-```
-
-**File Structure:**
-
-```
-src/pages/
-├── index.vue          → /
-├── about.vue          → /about
-├── users/
-│   ├── index.vue      → /users
-│   └── [id].vue       → /users/:id
-└── blog/
-    └── [slug].vue     → /blog/:slug
-```
-
-**Type-Safe Navigation:**
-
-```typescript
-import { useRouter } from 'vue-router/auto'
-
-const router = useRouter()
-
-// TypeScript autocompletes route names and validates params!
-router.push({
-  name: '/users/[id]',
-  params: { id: '123' } // Type-checked!
-})
-
-// Error: Missing required param 'id'
-router.push({ name: '/users/[id]' })
-```
-
-## Combining Unplugins: "Zero-Import" Setup
-
-The ultimate Vue DX combines all unplugins:
-
-**Configuration:**
-
-```typescript
+```ts
+// vite.config.ts — optional application configuration
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import AutoImport from 'unplugin-auto-import/vite'
 import Components from 'unplugin-vue-components/vite'
-import Icons from 'unplugin-icons/vite'
-import IconsResolver from 'unplugin-icons/resolver'
-import VueRouter from 'unplugin-vue-router/vite'
 
 export default defineConfig({
   plugins: [
-    VueRouter(),
     vue(),
     AutoImport({
-      imports: ['vue', 'vue-router', '@vueuse/core'],
+      imports: ['vue', '@vueuse/core'],
+      dirs: ['src/composables'],
       dts: 'src/auto-imports.d.ts',
     }),
     Components({
-      resolvers: [IconsResolver({ prefix: 'i' })],
+      dirs: ['src/components'],
       dts: 'src/components.d.ts',
     }),
-    Icons({ autoInstall: true }),
   ],
 })
 ```
 
-**Result - Zero-Import Component:**
+`unplugin-auto-import` inserts API imports. `unplugin-vue-components` resolves template component names into imports; this is not runtime global registration. Resolvers can also import library styles: review their output before using them with this repository's preset-only CSS delivery.
 
-```vue
-<script setup lang="ts">
-// Zero imports needed!
-// - ref, computed from unplugin-auto-import
-// - useRoute from unplugin-vue-router
-// - useMouse from @vueuse/core (via auto-import)
+Generated declarations help editors and type checking but do not perform the runtime transformation. Ensure generated `.d.ts` files are included in tsconfig and that clean CI either generates them before type checking or receives committed, current files. Choose one generation policy and verify a clean checkout; do not require committing all generated files universally.
 
-const route = useRoute('/blog/[slug]')
-const { x, y } = useMouse()
-const count = ref(0)
-</script>
+Configure ESLint for the actual project format. In TypeScript files, disabling core `no-undef` is the auto-import project's recommended route because TypeScript checks names. If retaining that rule, feed the generated globals into the active config; generating `.eslintrc-auto-import.json` alone does not configure ESLint flat config. Restrict scanned directories to avoid ambiguous names and accidental public API growth. `vueTemplate` API auto-import support is optional; enable only if needed.
 
-<template>
-  <!-- BaseHeader from src/components/BaseHeader.vue -->
-  <BaseHeader />
+Use `Components` resolvers only for dependencies already selected for the project. A resolver neither installs the library nor makes its components Vapor-compatible. For typed/file routing configuration and version-dependent resolver imports, read [routing](routing.md).
 
-  <!-- Icon from unplugin-icons -->
-  <i-mdi-home />
+## Vapor transform caveat
 
-  <h1>{{ route.params.slug }}</h1>
-  <p>Mouse: {{ x }}, {{ y }}</p>
-</template>
-```
+The upstream component transform inspected on this date matches compiled `resolveComponent(...)` calls. Vapor can emit a different component-resolution path. Therefore ordinary VDOM auto-component success does not prove Vapor support; declarations can exist even when runtime imports were not inserted. Test the actual plugin/compiler combination with an otherwise-unimported child in a Vapor parent, inspect emitted imports, and assert DOM output in a browser. Prefer explicit SFC imports when that transform cannot resolve Vapor output. Do not copy `features.vapor` advice from a third-party fork into upstream unplugin-vue-components configuration.
 
-## Comparison Table
+API auto-imports do not change rendering mode: `ref` inserted from `vue` remains `ref`. Inspect that transforms apply to `.vue` script setup and to every build surface (Vite app, Storybook, Vitest, and package build) where the code runs. A generated declaration can hide a missing transform until runtime.
 
-| Plugin | Purpose | Eliminates |
-| --- | --- | --- |
-| **auto-import** | API imports | `import { ref } from 'vue'` |
-| **vue-components** | Component registration | `import Button from './Button.vue'` |
-| **icons** | Icon management | Manual SVG imports, large bundles |
-| **vue-router** | Route configuration | `routes.ts` files, manual route types |
-| **turbo-console** | Enhanced logging | Plain `console.log` (adds file/line info) |
+## Optional icons
 
-## Best Practices
+Prefer importing the needed icon component explicitly while verifying Vapor. `unplugin-icons`'s Vue renderer and any Vapor-specific compiler output must match the installed release. A conventional `vue3` VNode icon requires interop in a Vapor host; do not assume auto-resolution changes its runtime. Check the current documented compiler names before configuring a Vapor-specific target. Install only needed icon collections, and use a fixed icon dependency set rather than automatic package installation during builds.
 
-### DO
-
-- **Generate `.d.ts` files** - Essential for TypeScript editor support
-- **Configure ESLint** - Use `eslintrc.enabled: true` in AutoImport to prevent "undefined variable" errors
-- **Use prefix for icons** - Prevents naming conflicts with other components
-- **Commit generated types** - Check `.d.ts` files into version control for team consistency
-
-### DON'T
-
-- **Don't mix auto-import with manual imports** - Pick one style and stick with it
-- **Don't skip type generation** - TypeScript will complain without `.d.ts` files
-- **Don't forget to restart dev server** - Changes to unplugin config require restart
-- **Don't use unplugins in libraries** - Only use in applications, not shared packages
-
-## TypeScript Integration
-
-Unplugins generate type declarations automatically:
-
-```typescript
-// src/auto-imports.d.ts (generated)
-declare global {
-  const ref: typeof import('vue')['ref']
-  const computed: typeof import('vue')['computed']
-  const useRouter: typeof import('vue-router')['useRouter']
-  // ... etc
-}
-
-// src/components.d.ts (generated)
-declare module '@vue/runtime-core' {
-  export interface GlobalComponents {
-    BaseButton: typeof import('./components/BaseButton.vue')['default']
-    IMdiHome: typeof import('~icons/mdi/home')['default']
-  }
-}
-```
-
-**Include in `tsconfig.json`:**
-
-```json
-{
-  "include": [
-    "src/**/*.ts",
-    "src/**/*.vue",
-    "src/auto-imports.d.ts",
-    "src/components.d.ts"
-  ]
-}
-```
-
-## Related
-
-- [SKILL.md](./SKILL.md) - Vue.js core concepts
-- [Composables](./composables.md) - Auto-import your own composables
-- [VueUse](https://vueuse.org/) - Collection of composables to auto-import
+Sources: [unplugin-auto-import configuration](https://github.com/unplugin/unplugin-auto-import#configuration), [component auto-imports](https://github.com/unplugin/unplugin-vue-components#readme), [component transform source](https://github.com/unplugin/unplugin-vue-components/blob/main/src/core/transforms/component.ts), [unplugin-icons](https://github.com/unplugin/unplugin-icons).

@@ -1,248 +1,77 @@
-# Vue Composables
+# Composables and effect ownership
 
-Composables are the modern replacement for Vue 2 mixins. They allow you to extract and reuse reactive logic across components while maintaining clear ownership and type safety.
+Verified 2026-11-11. Prefer an existing [VueUse utility](vueuse.md) when its semantics fit; keep domain behavior in a small `use*` function.
 
-## Why Composables?
+Accept `MaybeRefOrGetter<T>` for reactive inputs and call `toValue` inside a tracked getter/effect. Return a plain object of refs and actions so destructuring preserves reactivity. Register hooks and cleanup synchronously in an active setup/effect scope. Pure reactivity helpers can run outside components; lifecycle/injection-dependent helpers need the corresponding context. There is no React-style unconditional hook-order rule, but effects created by callbacks or after arbitrary `await` need explicit ownership and disposal.
 
-In the Options API, logic was split by *type* (`data`, `methods`, `computed`). With composables, you organize logic by *feature*, making code more maintainable and reusable.
+## Async request with cancellation and stale-result protection
 
-**Key Benefits:**
+This example is client-side; it deliberately does not claim SSR prefetch/cache semantics. Its decoder validates unknown response data rather than treating a generic type parameter as runtime validation.
 
-- **Clear source** - No mystery about where variables come from (unlike mixins)
-- **Type safety** - Full TypeScript support with proper inference
-- **Composability** - Combine multiple composables without conflicts
-- **Tree-shakeable** - Unused composables are eliminated in production builds
+```ts
+import { shallowRef, toValue, watch, type MaybeRefOrGetter } from 'vue'
 
-## Basic Pattern
+export function useJson<T>(
+  url: MaybeRefOrGetter<string>,
+  decode: (input: unknown) => T,
+) {
+  const data = shallowRef<T | null>(null)
+  const error = shallowRef<Error | null>(null)
+  const loading = shallowRef(false)
 
-A composable is simply a function that starts with `use` and leverages Vue's reactivity APIs.
-
-```typescript
-// composables/useMouse.ts
-import { ref, onMounted, onUnmounted } from 'vue'
-
-export function useMouse() {
-  const x = ref(0)
-  const y = ref(0)
-
-  function update(event: MouseEvent) {
-    x.value = event.pageX
-    y.value = event.pageY
-  }
-
-  onMounted(() => window.addEventListener('mousemove', update))
-  onUnmounted(() => window.removeEventListener('mousemove', update))
-
-  return { x, y }
-}
-```
-
-**Usage:**
-
-```vue
-<script setup lang="ts">
-import { useMouse } from './composables/useMouse'
-
-const { x, y } = useMouse()
-</script>
-
-<template>
-  <div>Mouse position: {{ x }}, {{ y }}</div>
-</template>
-```
-
-## Async Composables
-
-Composables can handle async operations and loading states.
-
-```typescript
-// composables/useFetch.ts
-import { ref, type Ref } from 'vue'
-
-interface UseFetchReturn<T> {
-  data: Ref<T | null>
-  error: Ref<Error | null>
-  loading: Ref<boolean>
-  refetch: () => Promise<void>
-}
-
-export function useFetch<T>(url: string): UseFetchReturn<T> {
-  const data = ref<T | null>(null)
-  const error = ref<Error | null>(null)
-  const loading = ref(false)
-
-  async function fetchData() {
+  watch(() => toValue(url), async (value, _old, onCleanup) => {
+    const controller = new AbortController()
+    let active = true
+    onCleanup(() => {
+      active = false
+      controller.abort()
+    })
     loading.value = true
     error.value = null
-
+    data.value = null
     try {
-      const response = await fetch(url)
+      const response = await fetch(value, { signal: controller.signal })
       if (!response.ok) throw new Error(`HTTP ${response.status}`)
-      data.value = await response.json()
-    } catch (err) {
-      error.value = err as Error
+      const parsed = decode(await response.json())
+      if (active) data.value = parsed
+    } catch (cause) {
+      if (active) error.value = cause instanceof Error ? cause : new Error(String(cause))
     } finally {
-      loading.value = false
+      if (active) loading.value = false
     }
-  }
+  }, { immediate: true })
 
-  // Auto-fetch on composable initialization
-  fetchData()
-
-  return { data, error, loading, refetch: fetchData }
+  return { data, error, loading }
 }
 ```
 
-**Usage:**
+Call this synchronously from setup so stopping the owning scope cancels pending work. The watcher callback's `onCleanup` is valid; `onWatcherCleanup` is an alternative (3.5+) that must be registered before the first `await`. `watchEffect` tracks only synchronous reads before its first `await`. Prefer `watch` when the dependency should be explicit. `flush: 'sync'` runs without batching; reserve it for cases that require it.
 
-```vue
-<script setup lang="ts">
-interface User {
-  id: number
-  name: string
-}
+## Timers and resources
 
-const { data: user, loading, error } = useFetch<User>('/api/user')
-</script>
+```ts
+import { onScopeDispose } from 'vue'
 
-<template>
-  <div v-if="loading">Loading...</div>
-  <div v-else-if="error">Error: {{ error.message }}</div>
-  <div v-else>{{ user?.name }}</div>
-</template>
-```
-
-## Composables with Parameters
-
-Pass reactive refs to composables to create dynamic behavior.
-
-```typescript
-// composables/useDebounce.ts
-import { ref, watch, type Ref } from 'vue'
-
-export function useDebounce<T>(value: Ref<T>, delay = 300): Ref<T> {
-  const debouncedValue = ref(value.value) as Ref<T>
-  let timeout: ReturnType<typeof setTimeout>
-
-  watch(value, (newVal) => {
-    clearTimeout(timeout)
-    timeout = setTimeout(() => {
-      debouncedValue.value = newVal
-    }, delay)
-  })
-
-  return debouncedValue
-}
-```
-
-**Usage:**
-
-```vue
-<script setup lang="ts">
-import { ref } from 'vue'
-import { useDebounce } from './composables/useDebounce'
-
-const searchQuery = ref('')
-const debouncedQuery = useDebounce(searchQuery, 500)
-
-// Watch the debounced value for API calls
-watch(debouncedQuery, (query) => {
-  console.log('Search for:', query)
-})
-</script>
-
-<template>
-  <input v-model="searchQuery" placeholder="Search...">
-</template>
-```
-
-## Composables with Lifecycle Control
-
-Allow the caller to control when side effects start.
-
-```typescript
-// composables/useInterval.ts
-import { ref, onUnmounted, type Ref } from 'vue'
-
-export function useInterval(callback: () => void, interval = 1000) {
-  const isActive = ref(false)
-  let timerId: ReturnType<typeof setInterval> | null = null
-
-  function start() {
-    if (isActive.value) return
-    isActive.value = true
-    timerId = setInterval(callback, interval)
-  }
-
+export function useInterval(callback: () => void, delay = 1000) {
+  let timer: ReturnType<typeof setInterval> | undefined
   function stop() {
-    if (!isActive.value) return
-    isActive.value = false
-    if (timerId) clearInterval(timerId)
+    if (timer !== undefined) clearInterval(timer)
+    timer = undefined
   }
-
-  // Auto-cleanup on component unmount
-  onUnmounted(stop)
-
-  return { isActive, start, stop }
+  function start() {
+    if (timer === undefined) timer = setInterval(callback, delay)
+  }
+  onScopeDispose(stop)
+  return { start, stop }
 }
 ```
 
-**Usage:**
+Create within an active scope; start on mount or from a client interaction. For debounce use VueUse `refDebounced`/`watchDebounced`, or dispose any pending timeout yourself. Use `onScopeDispose` for scope-owned resources, including composables in stores and explicit `effectScope`s; `onUnmounted` is appropriate for component-specific work.
 
-```vue
-<script setup lang="ts">
-import { ref } from 'vue'
-import { useInterval } from './composables/useInterval'
+## SSR and Vapor
 
-const count = ref(0)
-const { isActive, start, stop } = useInterval(() => count.value++, 1000)
-</script>
+Defer `window`, `document`, observers, storage, and browser listeners until the client phase, or use SSR-aware VueUse wrappers. Create shared application state per request; a module-global mutable ref can leak state between users. An immediate async watcher does not automatically give the server renderer data-fetching semantics: use the app's SSR loader or `onServerPrefetch` as appropriate.
 
-<template>
-  <div>Count: {{ count }}</div>
-  <button @click="start" :disabled="isActive">Start</button>
-  <button @click="stop" :disabled="!isActive">Stop</button>
-</template>
-```
+Shared reactivity is available in Vapor, but a helper using `getCurrentInstance`, VNode slot inspection, `$el`, or VDOM directives needs adaptation. Use explicit DOM refs and injected services instead of retrieving component internals.
 
-## Best Practices
-
-### DO
-
-- **Name composables with `use` prefix** - Follows Vue community conventions
-- **Return reactive refs, not raw values** - Maintains reactivity chain
-- **Handle cleanup in `onUnmounted`** - Remove event listeners, clear timers
-- **Accept refs as parameters** - Enables reactive inputs
-- **Type all parameters and returns** - Leverage TypeScript for safety
-
-### DON'T
-
-- **Don't call composables conditionally** - Must be called at component setup time
-- **Don't use `this`** - Composition API is function-based, not instance-based
-- **Don't return unwrapped reactive values** - Return `{ x: ref(0) }` not `{ x: 0 }`
-- **Don't mutate parameters** - Treat input refs as read-only unless explicitly designed otherwise
-
-## Integration with VueUse
-
-[VueUse](https://vueuse.org/) provides a collection of 200+ well-tested composables. Instead of writing your own, leverage existing patterns:
-
-```typescript
-import { useMouse, useLocalStorage, useEventListener } from '@vueuse/core'
-
-// Mouse tracking
-const { x, y } = useMouse()
-
-// Persistent state
-const theme = useLocalStorage('theme', 'light')
-
-// Event handling
-useEventListener(window, 'resize', () => {
-  console.log('Window resized')
-})
-```
-
-## Related
-
-- [SKILL.md](./SKILL.md) - Vue.js core concepts
-- [Vapor Mode](./vapor-mode.md) - Composables work seamlessly with Vapor components
-- [Unplugin](./unplugin.md) - Auto-import composables with unplugin-auto-import
+Sources: [composables](https://vuejs.org/guide/reusability/composables.html), [watch and cleanup](https://vuejs.org/api/reactivity-core.html), [effect scopes](https://vuejs.org/api/reactivity-advanced.html#effectscope), [SSR](https://vuejs.org/guide/scaling-up/ssr.html).
