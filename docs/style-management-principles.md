@@ -162,58 +162,81 @@ For example, an app stylesheet could extend the default theme like this, after t
 ```css
 /* Illustrative values; review the complete color combinations before use. */
 @layer app {
+  /* Values that do not depend on light/dark: set once for the brand. */
+  [data-bt-brand="acme"] {
+    --bt-radius: 0.75rem;
+  }
+
+  /* Colors: set per mode, on the element that selects the mode. */
   [data-bt-brand="acme"][data-bt-theme="light"] {
     --bt-action-bg: #5b21b6;
     --bt-action-fg: #ffffff;
     --bt-action-bg-hover: #4c1d95;
-    --bt-radius: 0.75rem;
   }
 }
 ```
 
-The class or attribute selecting a theme belongs on the same element as its value overrides. Define the corresponding dark-mode overrides as well. This small example inherits all unlisted values from the default theme; it is not a complete brand palette. Section 11 explains layer ordering.
+Color overrides belong on the same element that selects the mode, so both attributes appear on one element here. Define the corresponding dark-mode overrides as well. This small example inherits all unlisted values from the default theme; it is not a complete brand palette. Section 11 explains layer ordering.
 
 ### Theme defaults and local changes
 
 A **theme boundary** is an element on which a theme is selected; its **subtree** is that element and its descendants. Use built-in defaults as a base, apply the chosen theme at a boundary, and make narrower changes on a section or individual component when needed. These describe the intended customization scopes, not a new rule that overrides the CSS cascade.
 
-For the same element, place app theme values in a later CSS layer than library defaults. For descendants, a value declared on the descendant replaces an inherited value. This distinction matters when nesting themes: a new theme boundary may deliberately reset a value inherited from an outer brand theme.
+Two different mechanisms decide which value a component sees:
+
+- **On one element, the cascade decides.** Place app theme values in a later CSS layer than library defaults so the app's declaration wins.
+- **Between an element and its ancestors, inheritance decides.** A value declared on the nearer element replaces the inherited one, regardless of the cascade layer or specificity of the ancestor's declaration.
+
+The second point has a practical consequence for nested themes. If an app sets brand colors only on `:root` and a section inside selects `data-bt-theme="dark"`, the library's dark defaults declared on that section replace the inherited brand colors. Apply brand color overrides to every boundary that selects a mode, as the selector in the example above does, not only to `:root`.
 
 ### Selecting a theme for a document or section
 
 Use an HTML attribute such as `<section data-bt-theme="dark">` to select a theme for that element and its descendants. The CSS selectors `[data-bt-theme="light"]` and `[data-bt-theme="dark"]` target these boundaries. The `bt-` prefix avoids treating every unrelated `.dark` or `data-theme` element in an app as library configuration. Apps using those conventions can copy their selected mode to the library attribute.
 
-Ship complete light and dark values for the CSS variables named by purpose. A nested light boundary must restore all relevant light values inside a dark section. Do not implement dark mode simply by reversing a palette's light-to-dark steps, and do not require every component's styles to repeat `dark:` utilities.
+Ship complete light and dark values for every mode-dependent CSS variable. A nested light boundary must restore all light values inside a dark section, so the light block and the dark block must declare the same set of variables. Do not implement dark mode simply by reversing a palette's light-to-dark steps, and do not require every component's styles to repeat `dark:` utilities.
+
+Declare values that do not change with the mode, such as spacing and corner radius, once on `:root` and leave them out of the mode blocks. Repeating them on each mode boundary would silently reset an app's `--bt-radius` override whenever a section switches mode.
 
 This small illustrative subset shows the intended shape; values are examples, not an approved palette:
 
 ```css
 @layer bt.tokens {
+  /* Mode-independent values: declared once, inherited everywhere. */
+  :where(:root) {
+    --bt-radius: 0.5rem;
+    --bt-space-2: 0.5rem;
+  }
+
+  /* Mode-dependent values: the same list in each block. */
   :where(:root, [data-bt-theme="light"]) {
+    color-scheme: light;
     --bt-surface: #ffffff;
     --bt-text: #172033;
     --bt-action-bg: #1d4ed8;
     --bt-action-fg: #ffffff;
     --bt-action-bg-hover: #1e40af;
-    --bt-radius: 0.5rem;
-    --bt-space-2: 0.5rem;
   }
 
   :where([data-bt-theme="dark"]) {
+    color-scheme: dark;
     --bt-surface: #172033;
     --bt-text: #f8fafc;
     --bt-action-bg: #93c5fd;
     --bt-action-fg: #172033;
     --bt-action-bg-hover: #bfdbfe;
-    --bt-radius: 0.5rem;
-    --bt-space-2: 0.5rem;
   }
 }
 ```
 
-The app decides whether to use a user's explicit choice or the operating system's preference, how to remember that choice, and how to set the theme before the browser first displays the page. A future theme-provider component could coordinate variables for a section and the elements used to contain its dialogs, but should not silently change the document or local storage. Set `color-scheme` on the intended theme boundary when native controls should follow that mode; do not change the entire document as an incidental effect of mounting one component. [CSS color-scheme](https://www.w3.org/TR/css-color-adjust-1/#color-scheme-prop)
+`:where()` keeps these selectors at zero specificity, so any app selector in the same or a later layer overrides them. The dark block comes second so that `<html data-bt-theme="dark">`, which matches both selectors, receives dark values.
 
-Remember that a token declared on a nearer theme boundary overrides an inherited value, regardless of the inherited declaration's cascade layer. Apply brand overrides to the applicable boundaries as well as `:root` when nested themes are in use.
+Setting `color-scheme` on the boundary makes native controls and scrollbars inside it follow the mode. It applies to that element and its descendants only; mounting a component must never change the whole document's color scheme as a side effect. [CSS color-scheme](https://www.w3.org/TR/css-color-adjust-1/#color-scheme-prop)
+
+The app decides whether to use a user's explicit choice or the operating system's preference, how to remember that choice, and how to set the theme before the browser first displays the page. The defaults above are light unless an attribute says otherwise. If the library also wants to follow the operating system when no attribute is present, offer that as a documented opt-in, for example a second stylesheet that applies the dark values to `:where(:root:not([data-bt-theme]))` inside `@media (prefers-color-scheme: dark)`. Generate it from the token list so the dark values are not maintained twice.
+
+A future theme-provider component could coordinate variables for a section and the elements used to contain its dialogs, but should not silently change the document or local storage.
+
+**An alternative worth evaluating: `light-dark()`.** A token can be declared once as `--bt-surface: light-dark(#ffffff, #172033)`, with each boundary setting only `color-scheme`. An unregistered CSS variable inherits its value unresolved, so the function is evaluated on the element that uses it. Nested modes then work without redeclaring colors, and a brand override written with `light-dark()` on `:root` survives a nested mode switch, which removes the caveat described under “Theme defaults and local changes”. The costs: it supports exactly two modes, applies only to colors, and needs a newer browser baseline than the explicit blocks above. This research did not test it; treat it as an option to settle together with the browser support policy in section 5.
 
 ### Teleported UI needs the same theme context
 
@@ -289,9 +312,9 @@ Document which rendered HTML element receives `class`, `style`, and accessibilit
 
 For a complex component, a **part** is a named internal element that the library deliberately makes customizable, such as its label or icon. Offer a small TypeScript-checked set of options, for example `classes: { root, label, icon, content }`, that apply app classes to those elements. Document exactly which names are supported. This is a proposed API, not an existing component feature. Preserve accessibility attributes and event behavior separately. Prefer Vue slots when an app needs to replace content rather than forcing CSS to compensate for unsuitable markup.
 
-Vue `<style scoped>` rewrites selectors with attributes. It is useful for internal rules but does not block external global CSS or inherited variables. Parent scoped CSS can affect a child's root, while deep selectors reach internals. Do not make `:deep()` or generated scope IDs the normal customization API. CSS Modules can hide internal class names but also do not prevent inheritance or global selectors from matching. [Vue SFC CSS features](https://vuejs.org/api/sfc-css-features.html)
+Vue `<style scoped>` rewrites selectors with attributes. It is useful for internal rules but does not block external global CSS or inherited variables. The added attribute also raises each selector's specificity, so `.bt-table[data-v-…]` outranks an app's plain `.my-table` class within the same layer; this is one more reason to put library rules in a layer below the app's. Parent scoped CSS can affect a child's root, while deep selectors reach internals. Do not make `:deep()` or generated scope IDs the normal customization API. CSS Modules can hide internal class names but also do not prevent inheritance or global selectors from matching. [Vue SFC CSS features](https://vuejs.org/api/sfc-css-features.html)
 
-Keep scoped and unscoped library rules within the documented CSS layers. Test app-supplied classes, part options, and themes in both Vapor and virtual DOM (VDOM), the library's two Vue rendering modes; this research does not establish that they behave identically.
+Keep scoped and unscoped library rules within the documented CSS layers. The library builds each component for two Vue rendering modes, Vapor and virtual DOM (VDOM). Test app-supplied classes, part options, and themes in both; this research does not establish that they behave identically.
 
 ## 7. Styled and unstyled modes
 
@@ -370,6 +393,18 @@ export default defineConfig({
 })
 ```
 
+For a file containing `bt-research-panel`, the installed version emitted:
+
+```css
+@layer bt.generated.properties, bt.generated.theme, bt.components, bt.generated.default;
+@layer bt.components {
+  .bt-research-panel { color: var(--bt-text); border-radius: var(--bt-radius);
+    background-color: var(--bt-surface); display: inline-flex; gap: var(--bt-space-2); }
+}
+```
+
+The shortcut's `layer` option placed the rule in `bt.components`, and `outputToCssLayers` wrapped it in a native `@layer` and emitted the order statement. Without the shortcut-level `layer`, the rule would land in UnoCSS's `shortcuts` layer and be renamed `bt.generated.shortcuts`.
+
 This is a generation example, not a complete library build: it still needs token definitions, content inputs, and a CSS entry. Generate library styles separately from app styles; the layer mapping above would otherwise put the app's utilities inside the library layer too.
 
 Use ordinary CSS for complex state precedence, pseudo-elements, media queries, and accessibility adaptations when it is easier to review. `@apply` can bridge utility authoring and explicit selectors, but requires `transformerDirectives()` during the library build. Consumers should receive the resulting CSS, not unresolved directives. [UnoCSS directives transformer](https://unocss.dev/transformers/directives)
@@ -414,7 +449,9 @@ Build from library production sources and explicit lists of supported variants�
 
 Publish a documented `beautiful-things/styles.css` entry. Vite library mode can extract imported CSS and expose it through a package subpath, but exporting a filename does not itself generate UnoCSS output. The library's generation stage must run and its output must enter the CSS build. [Vite library CSS support](https://vite.dev/guide/build#css-support)
 
-Declare CSS files in the package's `sideEffects` setting so the bundler knows that importing them changes appearance and must not discard necessary imports. Share the same styling behavior between Vapor and virtual DOM (VDOM), the library's two Vue rendering modes; compare rendered behavior in both modes rather than assuming compiler equivalence. Apps using server-side rendering (SSR) need CSS in the initial document through their framework's normal asset handling, without client-side utility generation.
+`package.json` already exports `./styles.css`, but the file built today contains only the components' scoped `<style>` rules: no UnoCSS output, no token defaults, and no layers (see section 16). The export path exists; the complete stylesheet does not yet.
+
+Declare CSS files in the package's `sideEffects` setting, as `package.json` already does, so the bundler knows that importing them changes appearance and must not discard the import. Publish one stylesheet for both rendering modes, or verify that the Vapor and VDOM builds emit equivalent CSS; compare rendered behavior in both modes rather than assuming compiler equivalence. Apps using server-side rendering (SSR) need CSS in the initial document through their framework's normal asset handling, without client-side utility generation.
 
 A single stylesheet is a valid baseline for dozens of components. Measure compressed size and actual application loading before adding per-component CSS exports. **Tree shaking**, the build process that removes unused JavaScript exports, does not automatically remove unused rules from an imported stylesheet. If separate component stylesheets are offered, define how shared variables, overlays such as dialogs, and nested component styles are included without unnecessary duplication.
 
@@ -440,7 +477,7 @@ const sizeClass = {
 } as const
 ```
 
-The containing file must still be scanned. A **safelist** explicitly lists class names UnoCSS must generate even if scanning does not find them. Supply complete strings or code that produces a finite list of strings. A regular expression can recognize a class name that scanning has already found; it does not tell a safelist which names to generate. Safelisted classes are emitted even when unused. [UnoCSS safelist](https://unocss.dev/config/safelist)
+The containing file must still be scanned. A **safelist** explicitly lists class names UnoCSS must generate even if scanning does not find them. Supply complete strings, or a function that returns a finite list of strings. A regular expression is not a valid safelist entry: a pattern can recognize a name that scanning has already found, but it cannot tell UnoCSS which names to generate, and in the installed version a regular expression in `safelist` throws a `TypeError` during generation. Safelisted classes are emitted even when unused. [UnoCSS safelist](https://unocss.dev/config/safelist)
 
 Scanning an entire distributed bundle can discover every component, including ones later removed by JavaScript tree shaking. Therefore, demand-driven generation is not a guarantee of component-level CSS elimination. Verify actual output before making size claims.
 
@@ -460,8 +497,7 @@ The app should declare its global layer order before any participating styleshee
 @import "beautiful-things/styles.css";
 
 @layer app {
-  :root,
-  [data-bt-theme] {
+  :root {
     --bt-radius: 0.75rem;
   }
 
@@ -477,7 +513,11 @@ The app should declare its global layer order before any participating styleshee
 }
 ```
 
-This assumes the future library CSS already contains its `bt.*` layers. Do not wrap it in another `layer(bt)` import, which would nest those layers again. Omit the reset import if the app already supplies a layered reset. `@layer` order statements may precede CSS imports; keep the imports before ordinary style rules.
+This assumes the future library CSS already contains its `bt.*` layers. Do not wrap it in another `layer(bt)` import, which would nest those layers again. Omit the reset import if the app already supplies a layered reset. `@layer` order statements may precede CSS imports; keep the imports before ordinary style rules. The bare `beautiful-things/styles.css` specifier is resolved by the app's bundler, not by the browser.
+
+Here `.account-area` sets colors without selecting a mode. A `data-bt-theme` boundary nested inside it would replace those colors with the library's defaults for that mode, as section 4 explains.
+
+An app that declares no layer order still works: its own unlayered rules outrank everything in the library's layers. The explicit order matters once the app layers its own CSS, and always for the reset, because an unlayered reset outranks the library's layered component styles (section 13).
 
 For app and library stylesheet declarations without `!important`, later layers outrank earlier layers before **selector specificity**—the priority calculated from a selector's IDs, classes, attributes, and element names—is considered. Declarations outside any layer outrank normal layered declarations. Adding `!important` reverses layer precedence; inline `style` attributes also affect priority. Avoid library `!important` and inline appearance defaults; use documented variables for individual component customization. These rules explain why app reset placement matters and why arbitrary unlayered app CSS can still disrupt a component. [CSS cascade and layer ordering](https://www.w3.org/TR/css-cascade-5/#layer-ordering)
 
@@ -532,7 +572,16 @@ A Tailwind v4 application can map its utility color names to the same CSS variab
 }
 ```
 
-The `inline` form makes utilities reference the mapped value directly, which matters for tokens overridden below the document root. Declare the app's full layer order before importing Tailwind and the library; place `bt` after its base/reset layer and before app component/utility layers. [Tailwind theme variables](https://tailwindcss.com/docs/theme#referencing-other-variables)
+The `inline` form makes utilities reference the mapped value directly, which matters for tokens overridden below the document root. [Tailwind theme variables](https://tailwindcss.com/docs/theme#referencing-other-variables)
+
+Declare the app's full layer order before importing Tailwind and the library. Tailwind v4 names its layers `theme`, `base`, `components`, and `utilities`; place `bt` after `base`, which holds Tailwind's reset, and before the app's component and utility layers:
+
+```css
+@layer theme, base, bt, components, utilities;
+
+@import "tailwindcss";
+@import "beautiful-things/styles.css";
+```
 
 Do not rely on familiar utility names proving equivalent Wind4 and Tailwind output. Their internal variables and generation configuration remain separate implementation details.
 
@@ -587,9 +636,11 @@ Before implementing the strategy, establish these deliverables:
 6. An explicit styled/unstyled definition for each supported component, including retained CSS and accessibility responsibilities.
 7. Example consuming apps and Storybook examples that test the documented behavior.
 
-## 16. Corrections to earlier guidance and limits of this research
+## 16. Earlier guidance, current repository state, and limits of this research
 
-The [earlier design strategy](design-strategy.md) should be treated as historical exploration where it conflicts with the following findings:
+### Corrections to earlier guidance
+
+Treat the [earlier design strategy](design-strategy.md) as historical exploration where it conflicts with the following findings. Most rows come from that document. The tree-shaking and unstyled/headless rows come from the [project guidance](../CLAUDE.md), and the second-reset row from the Storybook preview configuration.
 
 | Earlier claim or pattern | Correct principle |
 | --- | --- |
@@ -603,4 +654,36 @@ The [earlier design strategy](design-strategy.md) should be treated as historica
 | A second reset is needed with Wind4 | Wind4 already supplies one; reset ownership must be explicit. |
 | Flexible styling means unstyled/headless | Those are different delivery and behavior contracts. |
 
-The research used the repository's [UnoCSS skill](../.claude/skills/unocss/SKILL.md), [Vue skill](../.claude/skills/vue/SKILL.md), and [Storybook skill](../.claude/skills/storybook/SKILL.md), with primary sources linked alongside the relevant findings. Three local UnoCSS generation probes verified native layer output, the difference between `gap-2` and a namespaced variable reference, and semantic color mapping output. They did not test the proposed package architecture, browser cascade, theme contrast, or production size. Those remain implementation acceptance checks, not claims made by this document. The configuration model and styled/unstyled recommendations express the design direction developed in this discussion; they are proposals rather than requirements imposed by UnoCSS or Vue.
+### Decisions needed in the project guidance
+
+Adopting this document means changing these statements in [CLAUDE.md](../CLAUDE.md). Until they are changed, CLAUDE.md remains the instruction that contributors and coding agents follow.
+
+| CLAUDE.md today | This document proposes | Section |
+| --- | --- | --- |
+| Components are unstyled by default | Styled by default, with an explicit unstyled mode per component | 1, 7 |
+| Styles are delivered only through `presetBeautifulThings`; no global stylesheets | A compiled `styles.css` is the default; the preset is optional | 10 |
+| Consumers are assumed to use Wind4 | Plain CSS, UnoCSS, and Tailwind apps are all supported | 12 |
+| Dark mode through `[data-theme='dark']` or `.dark` | A library-owned `data-bt-theme` attribute | 4 |
+| A single `--bt-primary` as the example token | Tokens named by purpose, defined as sets of related colors | 5 |
+| Dynamic classes such as `bt-btn-${size}` are safelisted | Complete class names in a lookup object; safelist only finite string lists | 10 |
+| Layer priority `-1` keeps consumer utilities ahead | Native cascade layers with a declared order | 11 |
+| Unused component styles are never generated | Not guaranteed; measure the output | 10 |
+
+### Where the repository stands today
+
+These observations were made on the research date. They describe the starting point, not design precedents.
+
+| Area | Current state | Relevant principle |
+| --- | --- | --- |
+| `beautiful-things/styles.css` | Exported and built, but contains only scoped table and pagination rules with hard-coded colors; no tokens, layers, or UnoCSS output | Sections 2, 10, 11 |
+| Two style sources for one class | Names such as `bt-table` and `bt-pagination-btn` are styled both by scoped CSS in `styles.css` and by preset shortcuts | Section 10: do not deliver the same component styles twice |
+| Preset `prefix` option | Shortcut names follow the option, but the safelist, the custom rule, and the CSS variables are fixed to `bt-` | Section 9: no configurable prefix |
+| Preset theme keys | Unprefixed keys such as `primary` and `table-bg` are merged into the app's theme | Section 12: namespaced keys |
+| Preset token defaults | Declared on `:root` and `[data-theme='dark']`, outside any layer | Sections 4 and 11 |
+| Token vocabulary | `--bt-primary` plus table-specific variables; no shared surface, text, or border roles | Section 5 |
+| Reset | Storybook loads Wind4's default reset and also imports `@unocss/reset/tailwind.css` | Section 13 |
+| Storybook theme switch | Sets `data-theme` | Sections 4 and 14 |
+
+### Sources and limits
+
+The research used the repository's [UnoCSS skill](../.claude/skills/unocss/SKILL.md), [Vue skill](../.claude/skills/vue/SKILL.md), and [Storybook skill](../.claude/skills/storybook/SKILL.md), with primary sources linked alongside the relevant findings. Three local UnoCSS generation probes verified native layer output, the difference between `gap-2` and a namespaced variable reference, and semantic color mapping output. A review on the same date re-ran them against UnoCSS 66.12.0 with the same results, and added a fourth confirming that a regular expression in `safelist` throws. They did not test the proposed package architecture, browser cascade, theme contrast, or production size. Those remain implementation acceptance checks, not claims made by this document. The configuration model and styled/unstyled recommendations express the design direction developed in this discussion; they are proposals rather than requirements imposed by UnoCSS or Vue.
