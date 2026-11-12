@@ -74,7 +74,7 @@ describe('BtTable', () => {
 
   describe('Data Format Parsing', () => {
     it('should parse and display object array data', () => {
-      const wrapper = mount(BtTable<User>, {
+      const wrapper = mount(BtTable, {
         props: { data: USERS },
       })
 
@@ -89,7 +89,7 @@ describe('BtTable', () => {
     })
 
     it('should parse and display CSV data', () => {
-      const wrapper = mount(BtTable<User>, {
+      const wrapper = mount(BtTable, {
         props: { data: USERS_CSV },
       })
 
@@ -101,7 +101,7 @@ describe('BtTable', () => {
     })
 
     it('should parse and display TSV data', () => {
-      const wrapper = mount(BtTable<User>, {
+      const wrapper = mount(BtTable, {
         props: { data: USERS_TSV },
       })
 
@@ -113,7 +113,7 @@ describe('BtTable', () => {
     })
 
     it('should parse and display JSON data', () => {
-      const wrapper = mount(BtTable<User>, {
+      const wrapper = mount(BtTable, {
         props: { data: USERS_JSON },
       })
 
@@ -125,7 +125,7 @@ describe('BtTable', () => {
     })
 
     it('should handle products data with diverse types', () => {
-      const wrapper = mount(BtTable<Product>, {
+      const wrapper = mount(BtTable, {
         props: { data: PRODUCTS_CSV },
       })
 
@@ -140,7 +140,7 @@ describe('BtTable', () => {
 
   describe('Column Auto-Detection', () => {
     it('should auto-detect columns from object array', () => {
-      const wrapper = mount(BtTable<User>, {
+      const wrapper = mount(BtTable, {
         props: { data: USERS },
       })
 
@@ -152,7 +152,7 @@ describe('BtTable', () => {
     })
 
     it('should auto-detect columns from CSV', () => {
-      const wrapper = mount(BtTable<User>, {
+      const wrapper = mount(BtTable, {
         props: { data: USERS_CSV },
       })
 
@@ -166,7 +166,7 @@ describe('BtTable', () => {
 
   describe('Explicit Column Definitions', () => {
     it('should use explicit column definitions with custom labels', () => {
-      const wrapper = mount(BtTable<User>, {
+      const wrapper = mount(BtTable, {
         props: {
           data: USERS,
           columns: [
@@ -184,7 +184,7 @@ describe('BtTable', () => {
     })
 
     it('should apply column width styles', () => {
-      const wrapper = mount(BtTable<User>, {
+      const wrapper = mount(BtTable, {
         props: {
           data: USERS,
           columns: [
@@ -201,7 +201,7 @@ describe('BtTable', () => {
     })
 
     it('should apply column alignment styles', () => {
-      const wrapper = mount(BtTable<User>, {
+      const wrapper = mount(BtTable, {
         props: {
           data: USERS,
           columns: [
@@ -221,7 +221,7 @@ describe('BtTable', () => {
 
   describe('Pagination', () => {
     it('should display all rows when pagination is disabled', () => {
-      const wrapper = mount(BtTable<User>, {
+      const wrapper = mount(BtTable, {
         props: { data: USERS },
       })
 
@@ -231,7 +231,7 @@ describe('BtTable', () => {
     })
 
     it('should paginate when maxRows is set', () => {
-      const wrapper = mount(BtTable<User>, {
+      const wrapper = mount(BtTable, {
         props: { data: USERS, maxRows: 2 },
       })
 
@@ -241,7 +241,7 @@ describe('BtTable', () => {
     })
 
     it('should show correct pagination info', () => {
-      const wrapper = mount(BtTable<User>, {
+      const wrapper = mount(BtTable, {
         props: { data: USERS, maxRows: 2 },
       })
 
@@ -250,7 +250,7 @@ describe('BtTable', () => {
     })
 
     it('should navigate to next page', async () => {
-      const wrapper = mount(BtTable<User>, {
+      const wrapper = mount(BtTable, {
         props: { data: USERS, maxRows: 2 },
       })
 
@@ -266,7 +266,7 @@ describe('BtTable', () => {
     })
 
     it('should navigate to previous page', async () => {
-      const wrapper = mount(BtTable<User>, {
+      const wrapper = mount(BtTable, {
         props: { data: USERS, maxRows: 2 },
       })
 
@@ -282,7 +282,7 @@ describe('BtTable', () => {
     })
 
     it('should disable previous button on first page', () => {
-      const wrapper = mount(BtTable<User>, {
+      const wrapper = mount(BtTable, {
         props: { data: USERS, maxRows: 2 },
       })
 
@@ -291,7 +291,7 @@ describe('BtTable', () => {
     })
 
     it('should disable next button on last page', async () => {
-      const wrapper = mount(BtTable<User>, {
+      const wrapper = mount(BtTable, {
         props: { data: USERS, maxRows: 2 },
       })
 
@@ -461,7 +461,7 @@ describe('BtTable', () => {
 
   describe('Slots - Header Cell', () => {
     it('should use custom header-cell slot', () => {
-      const wrapper = mount(BtTable<User>, {
+      const wrapper = mount(BtTable, {
         props: { data: USERS },
         slots: {
           'header-cell': `<template #header-cell="{ column }">
@@ -478,7 +478,7 @@ describe('BtTable', () => {
 
   describe('Slots - Data Cell', () => {
     it('should use custom cell slot', () => {
-      const wrapper = mount(BtTable<User>, {
+      const wrapper = mount(BtTable, {
         props: { data: USERS },
         slots: {
           cell: `<template #cell="{ value }">
@@ -494,7 +494,7 @@ describe('BtTable', () => {
     it('should provide correct cell slot props', () => {
       const cellSlotFn = vi.fn()
 
-      mount(BtTable<User>, {
+      mount(BtTable, {
         props: { data: SINGLE_ROW },
         slots: {
           cell: cellSlotFn,
@@ -515,7 +515,7 @@ describe('BtTable', () => {
 
   describe('Props Reactivity', () => {
     it('should update table when data prop changes', async () => {
-      const wrapper = mount(BtTable<User>, {
+      const wrapper = mount(BtTable, {
         props: { data: USERS },
       })
 
@@ -529,7 +529,7 @@ describe('BtTable', () => {
     })
 
     it('should update table when switching between data formats', async () => {
-      const wrapper = mount(BtTable<User>, {
+      const wrapper = mount(BtTable, {
         props: { data: USERS },
       })
 
@@ -543,7 +543,7 @@ describe('BtTable', () => {
     })
 
     it('should reset pagination when data changes', async () => {
-      const wrapper = mount(BtTable<User>, {
+      const wrapper = mount(BtTable, {
         props: { data: USERS, maxRows: 2 },
       })
 
@@ -560,7 +560,7 @@ describe('BtTable', () => {
     })
 
     it('should update when columns prop changes', async () => {
-      const wrapper = mount(BtTable<User>, {
+      const wrapper = mount(BtTable, {
         props: {
           data: USERS,
           columns: [{ key: 'name', label: 'Name Only' }],

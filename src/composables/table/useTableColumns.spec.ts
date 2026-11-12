@@ -150,7 +150,7 @@ describe('useTableColumns', () => {
     })
 
     it('should handle data structure changes', () => {
-      let currentData = USERS
+      let currentData: Record<string, unknown>[] = USERS
       const data = computed(() => currentData)
       const { columns } = useTableColumns(data)
 

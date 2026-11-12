@@ -95,12 +95,13 @@ function parseCSV(csvData: string): ParseResult<Record<string, unknown>[]> {
     })
 
     // Only reject on critical errors (not field mismatches or delimiter warnings)
-    const criticalErrors = result.errors.filter(err =>
-      err.type !== 'FieldMismatch' &&
-      err.type !== 'TooManyFields' &&
-      err.type !== 'TooFewFields' &&
-      err.type !== 'Delimiter'
-    )
+    const criticalErrors = result.errors.filter(err => {
+      const errorType = err.type as string
+      return errorType !== 'FieldMismatch' &&
+        errorType !== 'TooManyFields' &&
+        errorType !== 'TooFewFields' &&
+        errorType !== 'Delimiter'
+    })
 
     if (criticalErrors.length > 0) {
       const firstError = criticalErrors[0]
@@ -160,12 +161,13 @@ function parseTSV(tsvData: string): ParseResult<Record<string, unknown>[]> {
     })
 
     // Only reject on critical errors (not field mismatches or delimiter warnings)
-    const criticalErrors = result.errors.filter(err =>
-      err.type !== 'FieldMismatch' &&
-      err.type !== 'TooManyFields' &&
-      err.type !== 'TooFewFields' &&
-      err.type !== 'Delimiter'
-    )
+    const criticalErrors = result.errors.filter(err => {
+      const errorType = err.type as string
+      return errorType !== 'FieldMismatch' &&
+        errorType !== 'TooManyFields' &&
+        errorType !== 'TooFewFields' &&
+        errorType !== 'Delimiter'
+    })
 
     if (criticalErrors.length > 0) {
       const firstError = criticalErrors[0]

@@ -15,7 +15,7 @@
 // Basic User Data - Simple 3-column table
 // ============================================================================
 
-export interface User {
+export interface User extends Record<string, unknown> {
   id: number
   name: string
   email: string
@@ -49,7 +49,7 @@ export const USERS_JSON = JSON.stringify(USERS)
 // Product Data - Diverse data types (numbers, strings, decimals)
 // ============================================================================
 
-export interface Product {
+export interface Product extends Record<string, unknown> {
   sku: string
   name: string
   price: number
@@ -85,7 +85,7 @@ export const PRODUCTS_JSON = JSON.stringify(PRODUCTS)
 // Edge Cases - Testing special characters, nulls, empty values
 // ============================================================================
 
-export interface EdgeCaseData {
+export interface EdgeCaseData extends Record<string, unknown> {
   id: number
   description: string
   value: string | null
