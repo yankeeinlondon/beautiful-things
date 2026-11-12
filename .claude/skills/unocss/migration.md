@@ -1,455 +1,69 @@
-# Migrating from Tailwind CSS
+# UnoCSS Wind4 versus Tailwind CSS v4
 
-UnoCSS provides Tailwind compatibility presets that make migration straightforward. Most existing classes work immediately without changes.
+## Shared ground and important differences
 
-## Quick Migration Overview
+Both generate utilities from discovered candidates and support responsive/state variants, arbitrary values, theme tokens, and modern CSS. Neither evaluates arbitrary JavaScript to discover runtime class strings. Compare the actual project and installed minor versions; Wind4 compatibility is not proof of identical behavior for every Tailwind v4 feature.
 
-1. Replace Tailwind dependencies with UnoCSS
-2. Convert `tailwind.config.js` to `uno.config.ts`
-3. Update entry file imports
-4. Enable transformers for directives
-5. Convert plugins to shortcuts
+| Concern | UnoCSS + Wind4 | Tailwind v4 |
+| --- | --- | --- |
+| Model | Configurable engine with composable presets | Integrated utility framework and compiler |
+| Configuration | Usually typed `uno.config.ts`; Wind4 has its own theme schema | CSS-first `@theme`, `@utility`, `@custom-variant`; legacy JS config is opt-in |
+| Utility generation | Rules and variants supplied by Wind4, extensible with regex matchers | Framework utilities, functional utilities, custom CSS utilities and variants |
+| Build integration | Vite, CLI, PostCSS and other integrations; optional layer processors | Dedicated Vite, PostCSS and CLI packages; native engine and Lightning CSS integration |
+| Source discovery | Build pipeline and/or explicit filesystem inputs; plain JS/TS need attention | Automatic source detection with exclusions; `@source` registers extra inputs |
+| Dynamic values | Complete maps, finite string safelists, CSS variables | Complete maps, `@source inline(...)` candidates, CSS variables |
+| Tokens | Wind4 config emits CSS variables on demand; `font`, `text`, `breakpoint` keys | CSS `@theme` namespaces such as `--font-*`, `--text-*`, `--breakpoint-*` |
+| Reset | Included by Wind4, configurable with `preflights.reset` | Preflight included by the standard `@import "tailwindcss"` |
+| Reuse | Shortcuts and custom presets; optional directives transformer | Components, CSS utilities and `@apply`; not UnoCSS shortcut config |
+| Markup extensions | Optional Attributify and variant-group transformer | Standard class syntax; no equivalent built-in Attributify mode |
+| Icons and fonts | Optional Icons and Web Fonts presets | Choose external tooling, assets or plugins; no direct core equivalent |
+| Extension compatibility | UnoCSS presets/rules/variants | Tailwind plugins/CSS directives; cannot be dropped into UnoCSS unchanged |
+| Layers | Internal ordering; native `@layer` output is configurable | Standard output uses native cascade layers |
 
-## Step 1: Installation
+Sources for the comparison: [Tailwind v4 architecture](https://tailwindcss.com/blog/tailwindcss-v4), [theme variables](https://tailwindcss.com/docs/theme), [source detection](https://tailwindcss.com/docs/detecting-classes-in-source-files), [upgrade and compatibility changes](https://tailwindcss.com/docs/upgrade-guide), [Wind4](https://unocss.dev/presets/wind4).
 
-```bash
-# Remove Tailwind
-npm uninstall tailwindcss postcss autoprefixer
+## Equivalent token intent, different configuration
 
-# Install UnoCSS
-npm i -D unocss @unocss/preset-wind3
-```
+Tailwind v4 stylesheet:
 
-> **Note:** Use `@unocss/preset-wind3` for Tailwind v3 compatibility or `@unocss/preset-wind4` for Tailwind v4 compatibility.
-
-## Step 2: Configuration Conversion
-
-### Tailwind Config
-
-**`tailwind.config.js`**
-```javascript
-module.exports = {
-  content: ['./src/**/*.{vue,js,ts}'],
-  theme: {
-    extend: {
-      colors: {
-        brand: '#3b82f6',
-        accent: '#10b981',
-      },
-      screens: {
-        '3xl': '1920px',
-      },
-      spacing: {
-        '128': '32rem',
-      },
-    }
-  },
-  plugins: [],
-}
-```
-
-### UnoCSS Config
-
-**`uno.config.ts`**
-```typescript
-import { defineConfig, presetWind3 } from 'unocss'
-
-export default defineConfig({
-  presets: [
-    presetWind3(), // Tailwind v3 compatible utilities
-  ],
-
-  theme: {
-    // Everything is 'extended' by default in UnoCSS
-    colors: {
-      brand: '#3b82f6',
-      accent: '#10b981',
-    },
-    breakpoints: {
-      '3xl': '1920px',
-    },
-    spacing: {
-      '128': '32rem',
-    },
-  },
-})
-```
-
-**Key Differences:**
-- No `content` array needed (UnoCSS scans all files by default)
-- No `extend` wrapper (everything is extended automatically)
-- `screens` becomes `breakpoints`
-- TypeScript by default
-
-## Step 3: Entry File Updates
-
-### Before (Tailwind)
-
-**`src/main.ts`**
-```typescript
-import { createApp } from 'vue'
-import App from './App.vue'
-import './index.css' // Contains @tailwind directives
-
-createApp(App).mount('#app')
-```
-
-**`src/index.css`**
 ```css
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
-
-/* Custom styles */
-.custom-class {
-  @apply bg-blue-500 text-white;
+@import "tailwindcss";
+@theme {
+  --color-brand: #2563eb;
+  --font-display: Georgia, serif;
+  --radius-panel: 0.75rem;
 }
 ```
 
-### After (UnoCSS)
+UnoCSS configuration:
 
-**`src/main.ts`**
-```typescript
-import { createApp } from 'vue'
-import App from './App.vue'
-
-// CSS Reset (Tailwind compatible)
-import '@unocss/reset/tailwind.css'
-
-// Generated UnoCSS utilities
-import 'virtual:uno.css'
-
-createApp(App).mount('#app')
-```
-
-**Delete or convert `src/index.css`:**
-- Remove `@tailwind` directives (UnoCSS handles this)
-- Move custom styles to `uno.config.ts` shortcuts or keep as regular CSS
-
-## Step 4: Handling @apply Directives
-
-UnoCSS doesn't support `@apply` by default. Enable the transformer:
-
-**`uno.config.ts`**
-```typescript
-import { defineConfig, presetWind3, transformerDirectives } from 'unocss'
+```ts
+import { defineConfig, presetWind4 } from 'unocss'
 
 export default defineConfig({
-  presets: [presetWind3()],
-  transformers: [
-    transformerDirectives(), // Enable @apply
-  ],
-})
-```
-
-**Vue Component with @apply:**
-```vue
-<style scoped>
-.btn-primary {
-  @apply bg-brand text-white px-4 py-2 rounded-lg hover:bg-blue-600;
-}
-
-.container {
-  max-width: theme('breakpoints.lg');
-}
-</style>
-```
-
-## Step 5: Converting Plugins to Shortcuts
-
-Tailwind plugins are typically better as UnoCSS shortcuts.
-
-### Before (Tailwind Plugin)
-
-```javascript
-// tailwind.config.js
-plugins: [
-  function({ addComponents }) {
-    addComponents({
-      '.card': {
-        padding: '1rem',
-        borderRadius: '0.5rem',
-        border: '1px solid gray',
-      },
-      '.btn': {
-        padding: '0.5rem 1rem',
-        fontWeight: '600',
-        borderRadius: '0.375rem',
-      }
-    })
-  }
-]
-```
-
-### After (UnoCSS Shortcuts)
-
-```typescript
-// uno.config.ts
-export default defineConfig({
-  shortcuts: {
-    // Static shortcuts
-    'card': 'p-4 rounded-lg border border-gray-300',
-    'btn': 'px-4 py-2 font-semibold rounded',
-
-    // Composed shortcuts
-    'btn-primary': 'btn bg-blue-500 text-white hover:bg-blue-600',
-    'btn-secondary': 'btn bg-gray-500 text-white hover:bg-gray-600',
-
-    // Dynamic shortcuts
-    [/^btn-(.*)$/, ([, color]) => `btn bg-${color}-500 text-white hover:bg-${color}-600`],
+  presets: [presetWind4()],
+  theme: {
+    colors: { brand: '#2563eb' },
+    font: { display: 'Georgia, serif' },
+    radius: { panel: '0.75rem' },
   },
 })
 ```
 
-**Benefits:**
-- Faster (no plugin execution overhead)
-- More readable
-- TypeScript support
-- Dynamic patterns with regex
+Both can express `bg-brand font-display rounded-panel`; UnoCSS's Vite entry imports `virtual:uno.css`. Do not assume variable names, reset details, or variant output match. UnoCSS's directives transformer supports its documented `@apply`, `@screen`, and `theme()` behavior, not Tailwind's entire CSS configuration language.
 
-## Step 6: Vite Configuration
+## Choosing between them
 
-### Before (Tailwind)
+UnoCSS fits projects needing custom rule grammars, composable presets, Attributify, or integrated CSS icon generation. Tailwind fits teams that want its CSS-first workflow and ecosystem of Tailwind-specific tooling/components. Existing team conventions, framework integration, browser targets, and dependency compatibility often matter more than theoretical flexibility.
 
-**`vite.config.ts`**
-```typescript
-import { defineConfig } from 'vite'
-import vue from '@vitejs/plugin-vue'
+Both have optimized compilers. Benchmark clean builds, incremental edits, generated CSS, and real application output before making speed or size claims. Tailwind v4 uses modern CSS and Lightning CSS; do not compare it to the old Tailwind JIT/PostCSS architecture. Wind4 also has modern browser constraints; syntax transforms alone cannot guarantee legacy browser support.
 
-export default defineConfig({
-  plugins: [vue()],
-  css: {
-    postcss: {
-      plugins: [
-        require('tailwindcss'),
-        require('autoprefixer'),
-      ],
-    },
-  },
-})
-```
+## Migration procedure
 
-### After (UnoCSS)
+1. Inventory utility candidates, Tailwind plugins, `@theme`, `@utility`, `@custom-variant`, `@reference`, imports, source registrations, reset assumptions, and runtime-generated names.
+2. Add UnoCSS beside the existing setup in a controlled branch. Configure Wind4 tokens and actual source inputs, and translate custom behavior to rules/presets/ordinary CSS. Keep PostCSS or Autoprefixer if another part of the project still needs them.
+3. Change one representative route/component at a time. Avoid running two global resets or competing utility outputs in the final setup.
+4. Check arbitrary values/variants, responsive states, dark mode, hover behavior, opacity, gradients, rings, shadows, transforms, and container queries actually used by the application. Compare rendered states and generated CSS, not only class spelling.
+5. Replace each plugin-dependent feature deliberately. Test library distribution, production extraction, and supported browsers. Remove obsolete Tailwind packages/configuration only after their remaining callers are gone.
 
-**`vite.config.ts`**
-```typescript
-import { defineConfig } from 'vite'
-import vue from '@vitejs/plugin-vue'
-import UnoCSS from 'unocss/vite'
-
-export default defineConfig({
-  plugins: [
-    vue(),
-    UnoCSS(), // No PostCSS needed
-  ],
-})
-```
-
-**Benefits:**
-- Remove PostCSS dependency
-- Faster builds (no PostCSS processing)
-- Simpler configuration
-
-## Step 7: Feature Comparison
-
-| Feature | Tailwind | UnoCSS Migration |
-|---------|----------|------------------|
-| **`@tailwind base`** | In CSS file | `import '@unocss/reset/tailwind.css'` |
-| **Purging** | `content: []` | No config needed (auto-scans) |
-| **Arbitrary Values** | `bg-[#121212]` | Works the same |
-| **Group Hover** | `group-hover:` | Works with `presetWind3` |
-| **Plugins** | JS API | Convert to `shortcuts` |
-| **JIT Mode** | `mode: 'jit'` | Always on (no config) |
-| **Dark Mode** | `darkMode: 'class'` | Works automatically |
-
-## Step 8: Testing Migration
-
-After migration, verify these common patterns work:
-
-```html
-<!-- Responsive Design -->
-<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
-
-<!-- Dark Mode -->
-<div class="bg-white dark:bg-gray-900">
-
-<!-- Hover States -->
-<button class="bg-blue-500 hover:bg-blue-600">
-
-<!-- Arbitrary Values -->
-<div class="top-[117px] bg-[#custom]">
-
-<!-- Group Modifier -->
-<div class="group">
-  <span class="group-hover:text-blue-500">
-</div>
-```
-
-## Step 9: Optional Enhancements
-
-Once migrated, take advantage of UnoCSS-specific features:
-
-### Attributify Mode
-
-```bash
-npm i -D @unocss/preset-attributify
-```
-
-```typescript
-// uno.config.ts
-import { presetAttributify } from 'unocss'
-
-export default defineConfig({
-  presets: [
-    presetWind3(),
-    presetAttributify(),
-  ],
-})
-```
-
-**Usage:**
-```html
-<!-- Before -->
-<div class="bg-blue-500 text-white p-4 rounded-lg">
-
-<!-- After -->
-<div bg="blue-500" text="white" p="4" border="rounded-lg">
-```
-
-### Pure CSS Icons
-
-```bash
-npm i -D @unocss/preset-icons @iconify-json/mdi
-```
-
-```typescript
-// uno.config.ts
-import { presetIcons } from 'unocss'
-
-export default defineConfig({
-  presets: [
-    presetWind3(),
-    presetIcons(),
-  ],
-})
-```
-
-**Usage:**
-```html
-<div class="i-mdi-home text-xl" />
-<div class="i-mdi-check text-green-500" />
-```
-
-### Variant Groups
-
-```bash
-npm i -D @unocss/transformer-variant-group
-```
-
-```typescript
-// uno.config.ts
-import { transformerVariantGroup } from 'unocss'
-
-export default defineConfig({
-  transformers: [
-    transformerVariantGroup(),
-  ],
-})
-```
-
-**Usage:**
-```html
-<!-- Before -->
-<div class="hover:bg-blue-500 hover:text-white hover:border-blue-700">
-
-<!-- After -->
-<div class="hover:(bg-blue-500 text-white border-blue-700)">
-```
-
-## Common Migration Issues
-
-### Issue: `@apply` Not Working
-
-**Solution:** Enable `transformerDirectives`:
-
-```typescript
-import { transformerDirectives } from 'unocss'
-
-export default defineConfig({
-  transformers: [transformerDirectives()],
-})
-```
-
-### Issue: Custom Fonts Not Loading
-
-**Solution:** Use `presetWebFonts`:
-
-```bash
-npm i -D @unocss/preset-web-fonts
-```
-
-```typescript
-import { presetWebFonts } from 'unocss'
-
-export default defineConfig({
-  presets: [
-    presetWebFonts({
-      provider: 'bunny',
-      fonts: {
-        sans: 'Inter:400,600,700',
-        mono: 'Fira Code',
-      },
-    }),
-  ],
-})
-```
-
-### Issue: Dynamic Classes Not Generated
-
-**Solution:** Use safelist or static mapping:
-
-```typescript
-// Option 1: Safelist
-export default defineConfig({
-  safelist: [
-    'text-red-500',
-    'text-blue-500',
-    'bg-green-500',
-  ],
-})
-
-// Option 2: Static mapping in component
-const colorMap = {
-  red: 'text-red-500',
-  blue: 'text-blue-500',
-}
-```
-
-### Issue: Layer Order Conflicts
-
-**Solution:** Define explicit layers:
-
-```typescript
-export default defineConfig({
-  layers: {
-    base: -1,
-    utilities: 1,
-    custom: 2,
-  },
-})
-```
-
-## Performance Improvements
-
-After migration, expect:
-
-- **Build Time:** 2-5x faster (no PostCSS)
-- **HMR:** Near-instant updates
-- **Bundle Size:** Slightly smaller (more efficient generation)
-- **Dev Server:** Faster startup
-
-## Related
-
-- [Setup Guide](./setup.md) - Complete UnoCSS setup
-- [Custom Design Tokens](./custom-tokens.md) - Advanced theming beyond Tailwind
-- [Inspector](./inspector.md) - Debugging utilities
+For Tailwind v3 migrations, Wind3 can reduce semantic changes. A later Wind3 → Wind4 upgrade is a separate step with theme-schema and output changes; see [wind4.md](wind4.md).
