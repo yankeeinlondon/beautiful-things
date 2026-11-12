@@ -52,18 +52,21 @@ pnpm storybook         # Start Storybook dev server on port 6006
 pnpm build-storybook   # Build Storybook for production
 
 # Testing (when configured)
-pnpm test              # Run tests (currently not configured)
+pnpm test              # Run unit tests
+pnpm test:browser      # Run browser and Vapor interop tests
+pnpm test:story        # Run Storybook story tests
+pnpm test:source       # Type-check Vue SFCs and TypeScript
 ```
 
 ## Key Dependencies
 
 ### Production
-- **Vue 3.6.0-alpha.7** - Vapor Mode support (non-negotiable requirement)
+- **Vue 3.6.0-rc.14** - Vapor Mode support (non-negotiable requirement)
 - **UnoCSS** - Atomic CSS engine for the preset-based styling system
 - **VueUse** - Composition utilities (`@vueuse/core`, `@vueuse/head`)
 
 ### Development
-- **Storybook 10.1+** - Component development and documentation
+- **Storybook 10.6.7** - Component development and documentation
 - **Vitest** - Testing framework
 - **TypeScript 5.9+** - Type system with strict mode
 - **Vite** - Build tooling and HMR

@@ -15,17 +15,19 @@
     "allowSyntheticDefaultImports": true,
     "esModuleInterop": true,
     "skipLibCheck": true,
-
     "paths": {
-      "~/*": [ "./src/*"]
-    }
+      "@/*": ["./src/*"]
+    },
+    "allowImportingTsExtensions": true
   },
   "include": [
     "src",
     "tests",
     ".storybook",
     "uno.config.ts",
-    "vite.config.ts"
+    "vite.config.ts",
+    "vitest*.config.ts",
+    "vitest-example"
   ],
   "exclude": [
     "bin",

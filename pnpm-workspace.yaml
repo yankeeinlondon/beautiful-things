@@ -1,2 +1,7 @@
 onlyBuiltDependencies:
   - esbuild
+
+# TypeScript 7 (native/tsgo-based) ships no JS compiler API. Packages that
+# consume the TypeScript JS API (vue-component-meta, @vue/language-core, used
+# by Storybook's docgen, and vue-tsc) are pinned to the TS5 line in
+# .pnpmfile.cjs until they support the TS7 API.

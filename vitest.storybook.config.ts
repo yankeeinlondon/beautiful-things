@@ -1,43 +1,25 @@
-import { defineConfig } from 'vitest/config'
+import './scripts/register-sfc-ts.cjs'
 import vue from '@vitejs/plugin-vue'
 import UnoCSS from 'unocss/vite'
+import { defineConfig } from 'vitest/config'
 import { playwright } from '@vitest/browser-playwright'
-import { resolve } from 'node:path'
+import { storybookTest } from '@storybook/addon-vitest/vitest-plugin'
+import { fileURLToPath } from 'node:url'
 
-/**
- * Vitest configuration specifically for Storybook
- *
- * Uses default global mode to remain compatible with Vapor Mode
- * (no Shadow DOM).
- */
 export default defineConfig({
   plugins: [
-    vue({
-      features: {
-        customElement: true,
-      },
-    }),
+    vue(),
     UnoCSS(),
+    storybookTest({ configDir: fileURLToPath(new URL('./.storybook', import.meta.url)) }),
   ],
   test: {
+    name: 'storybook',
     browser: {
       enabled: true,
-      // https://vitest.dev/config/browser/playwright
       provider: playwright(),
-      instances: [ { browser: 'chromium' }],
+      instances: [{ browser: 'chromium' }],
+      headless: true,
     },
-    setupFiles: ['./tests/setup.ts'],
-    include: [
-      'src/**/*.{test,spec}.{js,ts}',
-      'tests/**/*.{test,spec}.{js,ts}',
-    ],
-    coverage: {
-      enabled: false,
-    },
-
-    name: `storybook:${resolve(process.cwd(), '.storybook')}`,
-  },
-  resolve: {
-    preserveSymlinks: true,
+    setupFiles: ['./tests/storybook.setup.ts'],
   },
 })

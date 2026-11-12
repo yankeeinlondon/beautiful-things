@@ -56,3 +56,10 @@ frontend/.vite-ssg-dist/**
 trace/*
 .trace/*
 .gemini-clipboard
+.claudine/tmp/
+
+# Generated Storybook build
+storybook-static/
+
+# Browser test failure artifacts
+.vitest/
