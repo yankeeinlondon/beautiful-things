@@ -1,0 +1,274 @@
+{
+  "schema_version": 1,
+  "component": "tabular data",
+  "source": ".claude/skills/ui-components/resources/component-types/tables-research.md",
+  "source_sha256": "67f1f3cb0c13e258b09939514fe7207840150be6cf6618f1e6c326200cec7974",
+  "guide": ".claude/skills/ui-components/resources/component-types/tables.md",
+  "use_cases": ".claude/skills/ui-components/resources/component-types/tables-use-cases.md",
+  "review": ".claude/skills/ui-components/resources/component-types/tables-review.md",
+  "research_date": "2026-11-13",
+  "stage": "review-and-repair",
+  "evidence_policy": {
+    "date_meaning": "Date recorded in the supplied research; this extraction performs no new research or product verification.",
+    "precedence": "The completed synthesis governs qualified final decisions. Baseline prose awaiting ecosystem research or synthesis is historical, not the current completion status.",
+    "authority": {
+      "normative": "A standards provision, retaining its original MUST, SHOULD, prohibition, exception and applicability strength.",
+      "guidance": "Informative authoring or usability guidance; not a normative standard or interoperability guarantee.",
+      "recommendation": "A proposed component or application contract from the synthesis; not a web standard.",
+      "source-finding": "Recorded documentation, source inspection or publisher-reported evidence; not a scenario pass.",
+      "inference": "Reasoning from the supplied evidence, explicitly unmeasured."
+    },
+    "scenario_status": "All cases and supplemental checks are proposed fixtures, not executed tests or user-study findings.",
+    "executed_checks_in_source": "The synthesis reports editorial/inventory reconciliation, targeted source follow-up, file/frontmatter validation and a passed strict TypeScript check of the API sketch. It exercised no runtime implementation. The baseline USWDS results are publisher-reported for v3.7.1.",
+    "unexecuted_product_checks": "No component/browser execution, accessibility-tree inspection, screen-reader session, integration scenario or performance benchmark was performed in the research. Inventory links, attributes and code inspection do not pass acceptance scenarios.",
+    "applicability": "Rubric R means required for a claimed capability; optional features need not exist. Mark nonenabled features inapplicable with a reason. Grid, tree, editing, remote, form and virtualization obligations do not become requirements of a simple semantic table."
+  },
+  "rubric": {
+    "evidence": "./tables-research.md#evaluation-rubric-for-both-ecosystem-stages",
+    "criteria": ["B1", "B2", "B3", "B4", "B5", "B6", "B7", "B8", "B9", "B10", "B11", "B12", "B13", "B14", "B15", "B16"],
+    "priority_policy": "Use the synthesis acceptance checklist: P0 blocks release of the applicable capability; P1 blocks the relevant optional feature or integration claim; P2 precedes comparative scale claims."
+  },
+  "id_history": {
+    "status": "IDs established in the initial extraction; D1–D15, UC1–UC9 and S1–S4 retained through editorial review.",
+    "renamed": [],
+    "retired": [],
+    "rerun_policy": "Reuse IDs while their meaning survives; record renamed or retired IDs rather than assigning an existing ID a different meaning. Later stages verify this source hash and do not refresh it to conceal research changes."
+  },
+  "decisions": [
+    {
+      "id": "D1",
+      "statement": "Choose the smallest interaction contract serving the task: default to semantic tables for comparison, ordinary embedded controls and supplied row order; opt into query, selection, grid, tree, editing and virtualization capabilities separately.",
+      "authority": "recommendation",
+      "evidence": ["./tables-research.md#scope-terminology-and-native-alternatives", "./tables-research.md#disposition-of-the-provisional-baseline", "./tables-research.md#recommended-component-contract-and-application-responsibilities"],
+      "qualification": "Product names do not determine roles. Independent checked controls and container-managed selected rows need different analysis; ARIA advises grid/treegrid contextually. Headless engines do not supply an accessible renderer."
+    },
+    {
+      "id": "D2",
+      "statement": "Give the actual table/grid a dataset name and correct simple/grouped header relationships; retain ordinary table navigation or implement the chosen composite entry, navigation, interaction and exit model with focus recovery.",
+      "authority": "guidance",
+      "evidence": ["./tables-research.md#accessibility-and-input-contract", "./tables-research.md#comparison-against-the-rubric", "./tables-research.md#prioritized-acceptance-checklist"],
+      "qualification": "Native markup, wrapper labels and added roles alone do not establish correct naming, associations or keyboard behavior. APG interaction conventions are informative; applicable WCAG obligations retain their separate normative force."
+    },
+    {
+      "id": "D3",
+      "statement": "Do not put aria-expanded, aria-level, aria-posinset or aria-setsize on rows beneath table/grid: ARIA 1.2 prohibits them there. Put detail disclosure state on its button; hierarchical rows require the treegrid contract.",
+      "authority": "normative",
+      "evidence": ["./tables-research.md#disposition-of-the-provisional-baseline", "./tables-research.md#selection-expansion-navigation-and-optional-advanced-features", "./tables-research.md#primevue--datatable-and-treetable"],
+      "qualification": "This does not require hierarchy or detail expansion to exist. Source observation: published PrimeVue v5.0.5 TreeTable defaults to treegrid but body/footer role=cell conflicts with the recorded ARIA-in-HTML gridcell rule. Actual accessibility-tree exposure and user impact remain untested; this observation is distinct from the normative row-attribute prohibition."
+    },
+    {
+      "id": "D4",
+      "statement": "Use stable unique row/column IDs, readonly inputs and typed accessors distinct from display/export rendering; define numeric, date/calendar-date, null, invalid-value, locale and time-zone comparison policy before enabling sort/filter.",
+      "authority": "recommendation",
+      "evidence": ["./tables-research.md#core-behavior-state-and-data-operations", "./tables-research.md#framework-independent-api-outline", "./tables-research.md#disposition-of-the-provisional-baseline"],
+      "qualification": "Configure getRowId/row-key explicitly when defaults are positional; an id property alone is insufficient. Display/action columns need no comparison behavior. Diagnose duplicate/missing IDs and namespace groups separately."
+    },
+    {
+      "id": "D5",
+      "statement": "Use real sort buttons, preserve their focus and communicate direction plus readable ordered multi-sort priorities; verify announcements with target assistive technologies.",
+      "authority": "guidance",
+      "evidence": ["./tables-research.md#accessibility-and-input-contract", "./tables-research.md#disposition-of-the-provisional-baseline", "./tables-research.md#prioritized-acceptance-checklist"],
+      "qualification": "ARIA's recommendation to place aria-sort on only one header is SHOULD, not MUST. It cannot encode multi-sort priority. An extra live region is a strategy to test, not a universal requirement; inspected custom-header departures are not measured AT failures."
+    },
+    {
+      "id": "D6",
+      "statement": "Declare query population, ownership and operation order. Filter/search then sort then page is a useful flat client default; apply remote global operations to the full declared population and label page-local transforms explicitly.",
+      "authority": "recommendation",
+      "evidence": ["./tables-research.md#core-behavior-state-and-data-operations", "./tables-research.md#disposition-of-the-provisional-baseline", "./tables-research.md#recommended-component-contract-and-application-responsibilities"],
+      "qualification": "Ant's inspected sort-before-filter order is not automatically a defect. Equivalence for pure predicates and deterministic comparators is inference, not a benchmark. Define hidden search fields, AND/OR rules, grouping/aggregate populations and leaf/group paging separately."
+    },
+    {
+      "id": "D7",
+      "statement": "Distinguish known, unknown and estimated totals from next/previous availability; define deterministic ties, offset versus cursor navigation, invalidation, query resets and page shrink without fabricating a final page.",
+      "authority": "recommendation",
+      "evidence": ["./tables-research.md#core-behavior-state-and-data-operations", "./tables-research.md#recommended-component-contract-and-application-responsibilities", "./tables-research.md#prioritized-acceptance-checklist"],
+      "qualification": "Unknown is neither zero nor hasNext=false. Cursor stability, expiration, reverse navigation and snapshot behavior depend on the backend; cursor support does not imply arbitrary page jumps."
+    },
+    {
+      "id": "D8",
+      "statement": "Give one query/request generation authority over success, error and finalization; cancel obsolete work where possible and distinguish initial loading/error, empty/no-match, refresh and refresh failure with usable retry.",
+      "authority": "recommendation",
+      "evidence": ["./tables-research.md#core-behavior-state-and-data-operations", "./tables-research.md#framework-independent-api-outline", "./tables-research.md#recommended-component-contract-and-application-responsibilities"],
+      "qualification": "Cancellation or a serialized query key alone cannot protect repeated retries or A-to-B-to-A navigation. Retained rows keep their original query context and a stale indication; status does not steal focus. RAC useAsyncList guards are inspected optional-helper evidence, not an executed consumer test."
+    },
+    {
+      "id": "D9",
+      "statement": "Label selection scope and key it by record identity; derive mixed state from eligible records in that population, preserve outside-page IDs on page deselection, and bind all-matching actions to an explicit query/snapshot with backend eligibility checks.",
+      "authority": "recommendation",
+      "evidence": ["./tables-research.md#selection-expansion-navigation-and-optional-advanced-features", "./tables-research.md#recommended-component-contract-and-application-responsibilities", "./tables-research.md#prioritized-acceptance-checklist", "./tables-research.md#accessibility-and-input-contract"],
+      "qualification": "Page scope is the recommended paged default; broader deselection must be explicit. Loaded IDs, exclude sets, all tokens and virtual DOM presence do not establish authorized all-remote actions. Reconcile deleted/ineligible records and query changes; report partial failures. Label checkboxes with record context and enforce disabled actions; aria-disabled alone does not block activation. Keep selection, focus and real-link navigation separate."
+    },
+    {
+      "id": "D10",
+      "statement": "Own state per slice: controlled callbacks propose coherent changes while accepted values remain authoritative; defaults initialize only. Reconcile dynamic columns and schema-versioned persistence, preserving semantic/focus/event bindings through custom rendering.",
+      "authority": "recommendation",
+      "evidence": ["./tables-research.md#api-design-and-ownership", "./tables-research.md#framework-independent-api-outline", "./tables-research.md#recommended-component-contract-and-application-responsibilities"],
+      "qualification": "Each state slice can instead be internal with an initial default. Keep compatible state by ID, discard incompatible criteria predictably, and show retained hidden-column criteria with a clearing control. Visibility is not authorization or redaction. Query callbacks must not imply duplicate hidden fetches."
+    },
+    {
+      "id": "D11",
+      "statement": "Apply WCAG keyboard, reflow, focus-obscuring, dragging and target-size obligations: necessary two-dimensional table scrolling does not exempt cell text or surrounding controls; dragging needs keyboard access and a non-drag single-pointer alternative unless an applicable exception holds.",
+      "authority": "normative",
+      "evidence": ["./tables-research.md#accessibility-and-input-contract", "./tables-research.md#rendering-responsive-layout-and-scale", "./tables-research.md#recommended-component-contract-and-application-responsibilities"],
+      "qualification": "Retain each criterion's applicability and exceptions. SC 2.4.11 prohibits entirely obscuring focus; fully visible focus is the stronger recommended default. The 24-by-24 CSS-pixel target criterion permits spacing/other exceptions. Logical pinning, shared geometry and RTL testing are design/integration recommendations."
+    },
+    {
+      "id": "D12",
+      "statement": "Enable editing, hierarchy, grouping and manual ordering only with separate identity and transition contracts: drafts versus committed values, validation/commit/cancel/blur/save/retry, unmount/movement policy, aggregate population and sorted-versus-manual order.",
+      "authority": "recommendation",
+      "evidence": ["./tables-research.md#selection-expansion-navigation-and-optional-advanced-features", "./tables-research.md#recommended-component-contract-and-application-responsibilities", "./tables-research.md#framework-independent-api-outline"],
+      "qualification": "Detail disclosure is not hierarchy. Lazy children need their own status/error/retry. Save conflicts, expected record versions, undo and bulk transactions require explicit application policy where offered. Editors do not imply formulas, clipboard ranges or collaboration; no extension is required of a simple table."
+    },
+    {
+      "id": "D13",
+      "statement": "Treat virtualization as an optional renderer over the logical row model, preserving appropriate counts/indices, header relationships, unique accessible cells, measurement/scroll anchoring and mounted-before-focus navigation.",
+      "authority": "recommendation",
+      "evidence": ["./tables-research.md#accessibility-and-input-contract", "./tables-research.md#rendering-responsive-layout-and-scale", "./tables-research.md#prioritized-acceptance-checklist"],
+      "qualification": "For a window into one logical table, apply one-based indices, header-inclusive row counts, unknown totals and actual noncontiguous column positions appropriately; distinguish a page presented as its own table. These attributes describe absent content without mounting it. Verify supported variable-height, span, pinning, detail and two-axis combinations rather than assuming composability."
+    },
+    {
+      "id": "D14",
+      "statement": "State print/export/find/copy scope and supply the data/rendering needed for that scope; if SSR is claimed, generate valid deterministic initial table structure and hydrate matching identity, locale, query and layout while keeping persistent state outside recycled cells.",
+      "authority": "recommendation",
+      "evidence": ["./tables-research.md#rendering-responsive-layout-and-scale", "./tables-research.md#recommended-component-contract-and-application-responsibilities", "./tables-research.md#prioritized-acceptance-checklist"],
+      "qualification": "Unmounted or unfetched records are not browser-find/print results. Component search is a different mechanism. Client directives do not prove or disprove SSR; document client-only/script boundaries. Full-data exports must not silently contain only the mounted window."
+    },
+    {
+      "id": "D15",
+      "statement": "The supplied survey establishes product/documentation/source boundaries, not overall conformance or comparative speed: pin the actual build, copied recipe, dependencies, edition/license and shared engine before selection, and measure equivalent workloads before scale claims.",
+      "authority": "source-finding",
+      "evidence": ["./tables-research.md#prerequisites-inventory-reconciliation-and-evidence-limits", "./tables-research.md#comparison-against-the-rubric", "./tables-research.md#remaining-uncertainty-and-focused-follow-up"],
+      "qualification": "No runtime/AT/performance acceptance scenario passed in this research. Wrappers are integrations, not independent corroboration; demo sizes and popularity supply no universal row cutoff. Preserve version-specific findings and scoped not-found outcomes. Standalone TanStack evaluation, AG Grid, Handsontable, React Data Grid, Vuetify0, Ant ProTable and community Mantine/Material React tables remain coverage gaps."
+    }
+  ],
+  "cases": [
+    {
+      "id": "UC1",
+      "title": "A reader compares exact values across records",
+      "applies_when": "Any semantic read-only table; embedded controls are assessed only if present. No grid, query or selection capability is implied.",
+      "criteria": ["B1", "B2", "B3", "B11"],
+      "decisions": ["D1", "D2", "D11"],
+      "normal_flow": "Identify the dataset, follow row/column headers and compare values in supplied order using ordinary reading/navigation.",
+      "boundary_variations": ["Grouped or ambiguous headers", "Accessible label applied to an outer wrapper instead of the table", "Long values, narrow/zoomed layout, translated labels and RTL", "No rows versus a populated static table"],
+      "expected": "Correct naming and header relationships, readable values and usable overflow/controls without default cell-arrow interception or compulsory advanced features."
+    },
+    {
+      "id": "UC2",
+      "title": "An analyst finds and orders local records",
+      "applies_when": "Sorting, filtering, search or client pagination is enabled over the complete supplied population; apply only the enabled operations.",
+      "criteria": ["B3", "B4", "B5", "B6", "B7", "B10"],
+      "decisions": ["D4", "D5", "D6", "D7", "D10"],
+      "normal_flow": "Filter/search records, activate a sort control and page through the declared resulting population.",
+      "boundary_variations": ["Formatted currency, numeric ties, date instants versus calendar dates, null/undefined, NaN and invalid dates", "Multi-sort priorities and repeated activation by Enter/Space", "Hidden search/filter fields and zero matches", "Pure filter/sort order variation versus grouping or rank-dependent predicates", "Owner delays or rejects a controlled-state proposal"],
+      "expected": "Declared raw-value order and operation scope, immutable input, stable identity/focus, truthful totals and communicated sort state; hidden active criteria remain visible and clearable."
+    },
+    {
+      "id": "UC3",
+      "title": "An operator browses a changing remote result set",
+      "applies_when": "Async server queries or remote pagination is offered; exercise offset and cursor modes only where supported.",
+      "criteria": ["B3", "B5", "B6", "B7", "B8", "B9", "B10"],
+      "decisions": ["D2", "D4", "D6", "D7", "D8", "D9", "D10"],
+      "normal_flow": "Change the query, load authoritative server results and navigate using the supplied count kind and availability.",
+      "boundary_variations": ["Reverse-order responses, abort-resistant success/error/finalizer, same-query retry and A-to-B-to-A navigation", "Known, unknown and estimated totals with unavailable or unknown next/previous status", "Equal sort keys, deletion causing page shrink, expired cursor and query reset", "Initial failure, refresh failure with old rows, empty dataset and no matches", "A tempting local sort/filter over a supplied server page", "When selection and row controls exist: retain r2/r4, selected r4 and r2 menu focus through obsolete completions; A4 returns r4/r2 with unknown total and hasNext=true, preserving record selection/focus and mixed page header"],
+      "expected": "Only the latest generation commits data/error/loading state; stale rows retain their query identity, retry remains usable, paging stays truthful and no page-local operation claims global results."
+    },
+    {
+      "id": "UC4",
+      "title": "An operator selects the intended records for a bulk action",
+      "applies_when": "Row selection or bulk actions are enabled; remote all-matching scope is a separate opt-in contract, not implied by loaded ID retention.",
+      "criteria": ["B1", "B3", "B5", "B9", "B10"],
+      "decisions": ["D1", "D4", "D9", "D10"],
+      "normal_flow": "Select eligible records within the labeled scope, review the selected population and execute an authorized action.",
+      "boundary_variations": ["Select then deselect a page while other-page selections exist", "Filter, page, recycle, replace, delete or disable records", "All-matching query changes, exclusions and backend partial failures", "Checkbox/menu/link activation, modified clicks and text selection during row-click enhancement"],
+      "expected": "All/mixed state matches eligible records in the stated population; stable IDs preserve intended records, broader deselection is explicit, and navigation/focus/selection remain distinct. Backend execution checks query scope and eligibility."
+    },
+    {
+      "id": "UC5",
+      "title": "A keyboard user navigates cells and embedded controls",
+      "applies_when": "A composite grid/treegrid focus model is chosen or claimed; it is not required for a read-only table or ordinary embedded table controls.",
+      "criteria": ["B1", "B2", "B3", "B12"],
+      "decisions": ["D1", "D2", "D13"],
+      "normal_flow": "Enter the composite, navigate cells, interact with a nested control and exit using the declared keyboard model.",
+      "boundary_variations": ["Text-input caret and combobox keys versus grid navigation", "RAC arrow behavior versus HeroUI managed tab behavior", "Sort, refresh or deletion removes/moves the active record", "Navigation targets an unmounted cell across a virtual window"],
+      "expected": "One coherent documented focus model, no trap, meaningful visible focus recovery and controls retaining their keys; absent targets mount before focus. Product names and roles alone do not satisfy the scenario."
+    },
+    {
+      "id": "UC6",
+      "title": "A reader adapts columns to the available space",
+      "applies_when": "Responsive overflow applies generally; hide/order/resize/pin/sticky/density or persisted column preferences apply only when offered.",
+      "criteria": ["B2", "B3", "B5", "B10", "B11", "B12"],
+      "decisions": ["D2", "D4", "D10", "D11", "D13"],
+      "normal_flow": "Adjust supported column preferences and continue comparing records with correct labels and readable geometry.",
+      "boundary_variations": ["Hide/reorder grouped columns or add/remove columns while filters, sorts and stored state are active", "Keyboard and non-drag pointer resizing/reordering", "RTL, zoom, long text, font/viewport changes and dense controls", "Pinned duplicates or pinned regions obscuring focus and remaining data", "Optional stacked/card view with repeated meaningful field labels"],
+      "expected": "Reading order, spans and compatible ID-based state stay correct; incompatible state is reconciled, hidden criteria remain clearable, geometry stays coherent and applicable accessibility requirements hold."
+    },
+    {
+      "id": "UC7",
+      "title": "An investigator inspects details, groups or hierarchical records",
+      "applies_when": "Detail expansion, grouping/aggregation, tree data or manual row ordering is enabled; these are distinct optional variants and must be assessed separately.",
+      "criteria": ["B1", "B2", "B3", "B5", "B6", "B8", "B13"],
+      "decisions": ["D1", "D2", "D3", "D4", "D6", "D8", "D12"],
+      "normal_flow": "Open a detail disclosure, inspect a declared group aggregate or navigate parent/child rows using the respective interaction contract.",
+      "boundary_variations": ["Collapse a subtree containing focus", "Lazy children loading, failing and retrying with known/unknown child status", "Filter/sort/page groups versus leaves and verify aggregate population", "Group IDs colliding with record IDs", "Manual ordering while sorted or filtered"],
+      "expected": "Disclosure state is on its button; hierarchy has the treegrid contract and valid row metadata. Focus, identities, totals and ordering follow the enabled variant's declared policy; details alone do not become hierarchy."
+    },
+    {
+      "id": "UC8",
+      "title": "An editor saves a record without losing work",
+      "applies_when": "Cell or row editing is enabled; validation, save/conflict and any undo behavior are extension contracts, not simple-table requirements.",
+      "criteria": ["B3", "B5", "B8", "B10", "B13", "B14"],
+      "decisions": ["D2", "D4", "D8", "D10", "D12", "D14"],
+      "normal_flow": "Enter an editor, change a separate draft, validate and commit an accepted update, or cancel without changing committed data.",
+      "boundary_variations": ["Invalid input, Enter/Tab/Escape and blur rules", "Async validation/save rejection, retry and obsolete completion", "Sort-induced movement, refresh, virtualization or remount during editing/save", "Concurrent version conflict and declared overwrite/merge/reload behavior", "Undo or bulk edit only where offered"],
+      "expected": "Textual errors and recovery remain available; draft loss is prevented or explicitly resolved, identity/focus remain meaningful and committed sort/filter values change only through the accepted update policy."
+    },
+    {
+      "id": "UC9",
+      "title": "A reader retrieves and shares the promised data",
+      "applies_when": "Print, export, copy, browser find or component search is used or claimed; assess each mechanism and its declared page/selection/filtered/full-dataset scope separately.",
+      "criteria": ["B2", "B6", "B12", "B14"],
+      "decisions": ["D2", "D6", "D13", "D14"],
+      "normal_flow": "Print/export the declared population with complete values and usable headers, or search/copy content available through the selected mechanism.",
+      "boundary_variations": ["Virtual rows or remote records absent from the DOM/data cache", "Truncated display values versus export values", "Selection and filter scope differing from the current page", "Sticky positioning or duplicated pinned panes in printed output", "Browser find compared with component/server search"],
+      "expected": "Output contains exactly its promised population and full values. Full-data paths retrieve/render necessary records; absent content is not promised as a browser-find result."
+    }
+  ],
+  "supplemental_checks": [
+    {
+      "id": "S1",
+      "title": "Product provenance, feature boundaries and evidence status",
+      "criteria": ["B16"],
+      "decisions": ["D1", "D15"],
+      "applies_when": "Selecting a library/product or publishing an implementation claim.",
+      "check": "Pin the selected package/build, copied source revision, dependencies, edition/license and actual renderer/engine; distinguish Table/DataTable/DataGrid and application responsibilities. Preserve scoped exclusions and unevaluated specialists. Recheck consequential recorded source discrepancies against that build without treating inspection or an inventory link as a scenario pass.",
+      "evidence": ["./tables-research.md#prerequisites-inventory-reconciliation-and-evidence-limits", "./tables-research.md#remaining-uncertainty-and-focused-follow-up", "./tables-research.md#primevue--datatable-and-treetable"]
+    },
+    {
+      "id": "S2",
+      "title": "Target browser and assistive-technology interoperability",
+      "criteria": ["B1", "B2", "B3", "B4", "B11", "B12", "B13"],
+      "decisions": ["D2", "D3", "D5", "D11", "D13", "D15"],
+      "applies_when": "Validating accessibility of the enabled semantic, interactive, grid/treegrid or partial-DOM features.",
+      "check": "Record exact browser/OS/AT/build and fixtures. Inspect actual names, simple/grouped headers, header-inclusive counts, one-based/noncontiguous indices and unknown totals as applicable; execute reading, sort announcements and focus/navigation across hide/reorder, virtual/pinned windows and hierarchy. No duplicate accessible cells or focus targets. Reproduce named source concerns as proposed checks; do not relabel them measured failures. Apply relevant WCAG checks and exceptions without implying automated scans prove AT interoperability.",
+      "evidence": ["./tables-research.md#accessibility-and-input-contract", "./tables-research.md#prioritized-acceptance-checklist", "./tables-research.md#remaining-uncertainty-and-focused-follow-up"]
+    },
+    {
+      "id": "S3",
+      "title": "Equivalent workload performance and rendering correctness",
+      "criteria": ["B3", "B12", "B14", "B15"],
+      "decisions": ["D13", "D14", "D15"],
+      "applies_when": "Choosing a rendering strategy for scale or making comparative performance claims; test only supported feature combinations.",
+      "check": "Compare equivalent production workloads for ordinary rendering, pagination, row virtualization and two-axis virtualization where supported. Record rows by columns, payload, cell cost, heights/details, query mix, exact build, browser/device/network; measure useful render, interaction, memory/DOM size, scroll stability and correctness/AT behavior. Exercise variable heights, async resizing, expansion, pinning, spans, focus and content availability. Change locale, renderer dependencies and dynamic columns under memoization/incremental rendering to catch stale values or order/status loss. Set product workload budgets after execution; no universal row threshold follows from demo sizes or architecture.",
+      "evidence": ["./tables-research.md#rendering-responsive-layout-and-scale", "./tables-research.md#failure-modes-evidence-gaps-and-validation-handoff", "./tables-research.md#prioritized-acceptance-checklist"]
+    },
+    {
+      "id": "S4",
+      "title": "SSR, hydration and persistent lifecycle state",
+      "criteria": ["B5", "B10", "B14"],
+      "decisions": ["D4", "D10", "D14"],
+      "applies_when": "SSR/hydration is claimed, or stateful rows/cells can remount or recycle; static tables need no draft/selection extension.",
+      "check": "Inspect valid server table structure and explicit row groups; hydrate matching rows, IDs, locale, query and column order without browser-repair mismatch. Apply measurements after hydration or document the client-only boundary/script dependency. Confirm remount/recycling preserves enabled selection, expansion, drafts and focus identity outside cell-local state. A client directive alone establishes neither SSR absence nor hydration correctness.",
+      "evidence": ["./tables-research.md#rendering-responsive-layout-and-scale", "./tables-research.md#framework-independent-api-outline", "./tables-research.md#prioritized-acceptance-checklist"]
+    }
+  ]
+}

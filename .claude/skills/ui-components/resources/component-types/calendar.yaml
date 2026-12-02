@@ -1,0 +1,17 @@
+# SPIKE: guidance-first calendar workflow: research, then distillation, then validation.
+#
+#   claudine sequence .claude/skills/ui-components/resources/component-types/calendar.yaml
+#   claudine sequence .claude/skills/ui-components/resources/component-types/calendar.yaml research=false
+#
+# Pass no provider flag: each child inline sequence picks provider/model per row.
+research: true
+manifest-file: .claude/skills/ui-components/resources/component-types/calendar-distillation.json
+sequence:
+    - name: "Calendar research"
+      when: research
+      sequence: "./calendar-research.md"
+    - name: "Calendar guide"
+      sequence: "./calendar.md"
+    - name: "Validate guide contracts"
+      shell: "bun .claude/skills/ui-components/scripts/validate-guidance.ts {{ manifest-file }}"
+      timeout: 30s
