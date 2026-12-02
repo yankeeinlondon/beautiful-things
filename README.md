@@ -6,7 +6,7 @@ See **[Vapor mode optionality](docs/vapor-mode-optionality.md)** for the archite
 
 ## Development
 
-Requires Node.js 22.18+ (22.x) or 24+, and pnpm 10.26.2. Both exports currently target the pinned Vue `3.6.0-rc.14` prerelease.
+Requires Node.js 22.18+ (22.x) or 24+, and pnpm 10.26.2. Both exports currently target Vue `3.6.0-rc.17`.
 
 ```sh
 pnpm install

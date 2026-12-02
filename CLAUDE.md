@@ -17,11 +17,11 @@ Read these before making non-trivial changes:
 
 ## Technology Stack
 
-- **Framework:** Vue `3.6.0-rc.14`, pinned exactly; it is also the exact peer dependency
+- Vue `3.6.0-rc.17` is pinned exactly in development and peer dependencies.
 - **Language:** TypeScript 7, strict
 - **API Style:** Composition API with `<script setup>`
 - **Styling:** UnoCSS with `presetWind4`, used as an authoring tool
-- **Build and test:** Vite 8, Vitest 5, Storybook 10.6
+- Vite 8, Vitest 5, and Storybook 11 handle builds and tests.
 - **Package manager:** pnpm
 
 See `docs/dependencies.md` for the dependency list with links.

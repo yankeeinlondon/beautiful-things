@@ -1,14 +1,14 @@
 # Project Dependencies
 
-Updated 2026-11-12. Versions below are the declared version ranges in `package.json`, including `^` where upgrades are allowed; they are not necessarily the exact installed versions in `pnpm-lock.yaml`. Use `pnpm outdated` to check for available updates. Vue is pinned to 3.6.0-rc.14 for Vapor support.
+Updated 2026-11-12. Versions below are the declared version ranges in `package.json`, including `^` where upgrades are allowed; they are not necessarily the exact installed versions in `pnpm-lock.yaml`. Use `pnpm outdated` to check for available updates. Vue is pinned to 3.6.0-rc.17 for Vapor support.
 
 ## Toolchain requirements
 
 - Node.js 22.18+ on the 22.x line, or 24+.
 - pnpm 10.26.2, pinned in `packageManager`.
 - ESM configuration via `package.json`'s `type: module`; helper scripts that use CommonJS retain `.cjs` extensions.
-- TypeScript 7 for direct `tsc` usage; Vue type checking uses `vue-tsc` with the TypeScript 5.9 compiler API supplied by `.pnpmfile.cjs`.
-- Storybook and its official addons use `^10.6.7`; Vitest packages use `^5.1.0`. Manager APIs come from `storybook/manager-api`.
+- TypeScript 7 provides `tsc`. Storybook uses the TypeScript 6 compiler API, and `vue-tsc` uses the TypeScript 5.9 compiler API supplied by `.pnpmfile.cjs`.
+- Storybook and its official addons use `^11.0.0`. Manager APIs come from `storybook/manager-api`.
 
 ## Structure
 
@@ -16,7 +16,7 @@ Updated 2026-11-12. Versions below are the declared version ranges in `package.j
 
 ## Peer Dependencies
 
-- [vue](https://github.com/vuejs/core) `3.6.0-rc.14`
+- [vue](https://github.com/vuejs/core) `3.6.0-rc.17`
 
     Required peer dependency and development dependency. The progressive JavaScript framework for building user interfaces. This project uses the 3.6 release candidate to leverage Vapor Mode, which bypasses the Virtual DOM for improved performance.
 
@@ -46,11 +46,11 @@ Updated 2026-11-12. Versions below are the declared version ranges in `package.j
 
 ### Storybook
 
-- [@chromatic-com/storybook](https://github.com/chromaui/addon-visual-tests) `^5.6.0`
+- [@chromatic-com/storybook](https://github.com/chromaui/addon-visual-tests) `^5.6.1`
 
     Chromatic visual testing integration for Storybook.
 
-- [@storybook/addon-themes](https://github.com/storybookjs/storybook) `^10.6.7`
+- [@storybook/addon-themes](https://github.com/storybookjs/storybook) `^11.0.0`
 
     Theme switching in Storybook previews.
 
@@ -58,23 +58,23 @@ Updated 2026-11-12. Versions below are the declared version ranges in `package.j
 
     Explicit development dependencies for Storybook Docs and its Vite prebundling entries. Vue remains the component library runtime.
 
-- [@storybook/addon-docs](https://github.com/storybookjs/storybook) `^10.6.7`
+- [@storybook/addon-docs](https://github.com/storybookjs/storybook) `^11.0.0`
 
     Storybook addon for automatic documentation generation from stories. Kept in development dependencies alongside the other Storybook addons.
 
-- [storybook](https://github.com/storybookjs/storybook) `^10.6.7`
+- [storybook](https://github.com/storybookjs/storybook) `^11.0.0`
 
     Frontend workshop for building UI components and pages in isolation. Core Storybook package.
 
-- [@storybook/vue3-vite](https://github.com/storybookjs/storybook) `^10.6.7`
+- [@storybook/vue3-vite](https://github.com/storybookjs/storybook) `^11.0.0`
 
     Storybook integration for Vue 3 applications.
 
-- [@storybook/addon-a11y](https://github.com/storybookjs/storybook) `^10.6.7`
+- [@storybook/addon-a11y](https://github.com/storybookjs/storybook) `^11.0.0`
 
     Accessibility testing addon for Storybook. Tests components for WCAG compliance.
 
-- [@storybook/addon-vitest](https://github.com/storybookjs/storybook) `^10.6.7`
+- [@storybook/addon-vitest](https://github.com/storybookjs/storybook) `^11.0.0`
 
     Storybook addon that integrates Vitest test runner into the Storybook UI.
 
@@ -110,7 +110,7 @@ Updated 2026-11-12. Versions below are the declared version ranges in `package.j
 
 ### Build Tools
 
-- [vue](https://github.com/vuejs/core) `3.6.0-rc.14`
+- [vue](https://github.com/vuejs/core) `3.6.0-rc.17`
 
     Local Vue runtime and compiler for development and builds; also declared as a required peer dependency.
 
@@ -136,9 +136,13 @@ Updated 2026-11-12. Versions below are the declared version ranges in `package.j
 
     Extracts Vue component metadata for Storybook documentation. Uses the TypeScript 5.9.3 compiler API supplied by `.pnpmfile.cjs`.
 
-- [typescript](https://github.com/microsoft/TypeScript) `^7.0.2`
+- [typescript](https://github.com/microsoft/TypeScript) `npm:@typescript/typescript6@^6.0.2`
 
-    TypeScript is a language for application-scale JavaScript with static type checking. This project uses the native (Go-based) TypeScript 7 release; its npm package ships only the `tsc` CLI, so tooling that needs the classic JS compiler API (`vue-component-meta`, `@vue/language-core`, `vue-tsc`, and the SFC compiler's imported-type resolution) is pinned to the TypeScript 5.9.3 line via `.pnpmfile.cjs`.
+    The JavaScript compiler API used by Storybook's server-side Vue docgen.
+
+- [@typescript/native](https://github.com/microsoft/TypeScript) `npm:typescript@^7.0.2`
+
+    The native TypeScript compiler used by `pnpm exec tsc`.
 
 - [vue-tsc](https://github.com/vuejs/language-tools) `^3.3.14`
 

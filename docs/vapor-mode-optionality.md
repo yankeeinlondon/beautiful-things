@@ -34,7 +34,7 @@ The organization serves four goals:
 3. Exercise both native renderers in component tests, with mixed-renderer behavior tested separately.
 4. Produce explicit package exports without duplicating hand-maintained source trees.
 
-Both exports currently target the repository's pinned **Vue `3.6.0-rc.14`**. The peer dependency is that exact version, not a range, so a consumer on any other Vue release (including a later release candidate) gets a peer warning. Vapor's compiled output and runtime helpers can change between release candidates, which is why the pin is exact; widen it once Vue 3.6 is stable. The VDOM export does not currently promise Vue 3.5 compatibility. Supporting an older runtime would require its own compiler/runtime compatibility checks and test matrix.
+Both exports require **Vue `3.6.0-rc.17`**. The exact peer dependency keeps the consumer runtime aligned with the compiler because Vapor output and runtime helpers can change between release candidates. Supporting Vue 3.5 in the VDOM export would require a separate compiler and runtime compatibility matrix.
 
 The package is ESM only. The library builds externalize `vue` (a peer dependency, supplied by the application) and `papaparse` (a regular dependency, used by the table's CSV/TSV parsing). UnoCSS is an optional peer: it is required when using the preset, but importing components alone does not import UnoCSS.
 
@@ -85,7 +85,6 @@ tests/
     table-data.ts
   interop/                         # Explicit mixed-mode fixtures and browser tests
   package/                         # Tests and type checks using built exports
-  storybook.setup.ts               # Applies the Storybook preview to story tests
 
 vite.config.ts                     # Development config; Storybook inherits it
 vitest.config.ts                   # Unit + both native component projects
