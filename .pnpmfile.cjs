@@ -1,13 +1,11 @@
 /**
  * pnpm hooks for beautiful-things.
  *
- * TypeScript 7 (the native, Go-based release) is the workspace `typescript`
- * dependency, but its npm package only ships the `tsc` CLI — it exposes no JS
- * compiler API (`ts.sys`, `ts.parseJsonConfigFileContent`, `createProgram`,
- * ...). Tooling that consumes the TypeScript JS API at runtime therefore
- * cannot use TS7 yet:
+ * The workspace uses TypeScript 7 for the `tsc` CLI and exposes the TypeScript 6
+ * JS compiler API to Storybook through the `typescript` alias. Vue tooling
+ * continues to use the pinned TypeScript 5.9.3 API:
  *
- *   - vue-component-meta   (Storybook vue3 docgen: `docgen: 'vue-component-meta'`)
+ *   - vue-component-meta   (Storybook Vue docgen and SFC registration)
  *   - @vue/language-core   (does `require('typescript')` without declaring it)
  *   - vue-tsc              (wraps the TS5 compiler API)
  *
@@ -16,9 +14,8 @@
  * vue-component-meta's dependency context.)
  *
  * This hook rewrites those packages to depend on an aliased TypeScript 5.9.3
- * (and drops their `typescript` peer, which would otherwise resolve to TS7
- * from the workspace root). Remove this hook once the Vue language tooling
- * supports the TS7 API.
+ * and removes their `typescript` peers so they resolve the pinned version
+ * instead of the workspace alias.
  */
 
 const TS5_ALIAS = 'npm:typescript@5.9.3'

@@ -68,9 +68,10 @@ build:
 # report on what dependencies are out of date
 outdated:
     pnpm outdated
-# upgrade the dependencies
+# Upgrade dependencies and report remaining updates
 upgrade:
-    pnpm upgrade && pnpm outdated
+    pnpm upgrade
+    pnpm outdated || test "$?" -eq 1
 
 # run storybook to evaluate and test components
 dev:

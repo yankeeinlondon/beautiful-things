@@ -24,6 +24,5 @@ export default defineConfig({
       instances: [{ browser: 'chromium' }],
       headless: true,
     },
-    setupFiles: ['./tests/storybook.setup.ts'],
   },
 })
